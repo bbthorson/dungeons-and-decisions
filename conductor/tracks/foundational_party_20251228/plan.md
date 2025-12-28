@@ -24,7 +24,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
 *   [x] **Task: Implement "Summoning Scroll" Invitation** (6c78721)
     *   [ ] Write Tests: Verify generation of unique invite tokens and URL resolution.
     *   [ ] Implement: Build the `inviteLink` generation logic and the `PartyJoin` route.
-*   [ ] **Task: Party State Management**
+*   [x] **Task: Party State Management** (26acbc2)
     *   [ ] Write Tests: Verify that merging two characters correctly updates the `Party` document in Firestore.
     *   [ ] Implement: Create `services/partyService.ts` to manage party composition and state.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 3: Merging' (Protocol in workflow.md)**
