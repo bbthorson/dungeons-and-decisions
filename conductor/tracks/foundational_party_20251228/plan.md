@@ -11,7 +11,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
     *   [ ] Implement: Create `types/index.ts` with the "Ludology of the Ledger" definitions.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)**
 
-## Phase 2: The Ludological Assessment (Onboarding)
+## Phase 2: The Ludological Assessment (Onboarding) [checkpoint: 3505caa]
 *   [x] **Task: Implement Assessment UI Components** (6f67722)
     *   [ ] Write Tests: Verify the rendering and navigation of the multi-step assessment form.
     *   [ ] Implement: Build the `AssessmentForm` with Tailwind "Adventurer's Map" styling.
