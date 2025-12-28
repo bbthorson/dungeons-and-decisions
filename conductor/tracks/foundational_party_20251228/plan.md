@@ -15,7 +15,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
 *   [x] **Task: Implement Assessment UI Components** (6f67722)
     *   [ ] Write Tests: Verify the rendering and navigation of the multi-step assessment form.
     *   [ ] Implement: Build the `AssessmentForm` with Tailwind "Adventurer's Map" styling.
-*   [ ] **Task: Character Persistence Logic**
+*   [x] **Task: Character Persistence Logic** (32033e0)
     *   [ ] Write Tests: Verify that assessment results are correctly saved to Firestore.
     *   [ ] Implement: Create `services/characterService.ts` to handle Firestore interactions.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 2: Assessment' (Protocol in workflow.md)**
