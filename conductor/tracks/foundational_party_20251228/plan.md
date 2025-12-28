@@ -1,0 +1,39 @@
+# Plan: Foundational Party Framework
+
+This plan follows the project workflow: Test-Driven Development and incremental commits.
+
+## Phase 1: Project Scaffolding & Character Foundation
+*   [ ] **Task: Initialize Next.js & Firebase**
+    *   [ ] Write Tests: Verify Firebase configuration and project initialization.
+    *   [ ] Implement: `npx create-next-app` (using the tech-stack guidelines) and set up Firebase SDK.
+*   [ ] **Task: Define Character & Party Schemas**
+    *   [ ] Write Tests: Validate TypeScript interfaces for `Character`, `Party`, and `Card`.
+    *   [ ] Implement: Create `types/index.ts` with the "Ludology of the Ledger" definitions.
+*   [ ] **Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)**
+
+## Phase 2: The Ludological Assessment (Onboarding)
+*   [ ] **Task: Implement Assessment UI Components**
+    *   [ ] Write Tests: Verify the rendering and navigation of the multi-step assessment form.
+    *   [ ] Implement: Build the `AssessmentForm` with Tailwind "Adventurer's Map" styling.
+*   [ ] **Task: Character Persistence Logic**
+    *   [ ] Write Tests: Verify that assessment results are correctly saved to Firestore.
+    *   [ ] Implement: Create `services/characterService.ts` to handle Firestore interactions.
+*   [ ] **Task: Conductor - User Manual Verification 'Phase 2: Assessment' (Protocol in workflow.md)**
+
+## Phase 3: Party Formation (Merging)
+*   [ ] **Task: Implement "Summoning Scroll" Invitation**
+    *   [ ] Write Tests: Verify generation of unique invite tokens and URL resolution.
+    *   [ ] Implement: Build the `inviteLink` generation logic and the `PartyJoin` route.
+*   [ ] **Task: Party State Management**
+    *   [ ] Write Tests: Verify that merging two characters correctly updates the `Party` document in Firestore.
+    *   [ ] Implement: Create `services/partyService.ts` to manage party composition and state.
+*   [ ] **Task: Conductor - User Manual Verification 'Phase 3: Merging' (Protocol in workflow.md)**
+
+## Phase 4: The Questing Dashboard
+*   [ ] **Task: Build the "Contextual Map" UI**
+    *   [ ] Write Tests: Verify that the dashboard correctly displays the mapping of categories to cards.
+    *   [ ] Implement: Create the `QuestDashboard` and `LoadoutMap` components using Framer Motion for "Magical" accents.
+*   [ ] **Task: Manual Inventory Management**
+    *   [ ] Write Tests: Verify that users can add/edit card names in their "Inventory."
+    *   [ ] Implement: Build the inventory edit UI within the dashboard.
+*   [ ] **Task: Conductor - User Manual Verification 'Phase 4: Dashboard' (Protocol in workflow.md)**
