@@ -20,7 +20,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
     *   [ ] Implement: Create `services/characterService.ts` to handle Firestore interactions.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 2: Assessment' (Protocol in workflow.md)**
 
-## Phase 3: Party Formation (Merging)
+## Phase 3: Party Formation (Merging) [checkpoint: e9aa346]
 *   [x] **Task: Implement "Summoning Scroll" Invitation** (6c78721)
     *   [ ] Write Tests: Verify generation of unique invite tokens and URL resolution.
     *   [ ] Implement: Build the `inviteLink` generation logic and the `PartyJoin` route.
