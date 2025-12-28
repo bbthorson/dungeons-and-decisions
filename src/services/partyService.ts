@@ -1,6 +1,7 @@
-import { doc, setDoc, getDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { v4 as uuidv4 } from 'uuid';
+import { Party } from '@/types';
 
 /**
  * Generates a unique invite token for a user and saves it to Firestore.
@@ -35,3 +36,35 @@ export const resolveInviteToken = async (token: string): Promise<any | null> => 
   
   return null;
 };
+
+/**
+ * Creates a new party in Firestore.
+ * @param partyData The party data to create.
+ * @returns The created party ID.
+ */
+export const createParty = async (partyData: Omit<Party, 'id'>): Promise<string> => {
+  const partyRef = collection(db, 'parties');
+  const docRef = await addDoc(partyRef, {
+    ...partyData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return docRef.id;
+};
+
+/**
+ * Retrieves a party from Firestore by ID.
+ * @param partyId The ID of the party to retrieve.
+ * @returns The party data or null if not found.
+ */
+export const getParty = async (partyId: string): Promise<Party | null> => {
+  const partyRef = doc(db, 'parties', partyId);
+  const partySnap = await getDoc(partyRef);
+  
+  if (partySnap.exists()) {
+    return { id: partySnap.id, ...partySnap.data() } as Party;
+  }
+  
+  return null;
+};
+
