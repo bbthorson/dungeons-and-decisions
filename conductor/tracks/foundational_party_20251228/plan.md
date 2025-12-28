@@ -2,7 +2,7 @@
 
 This plan follows the project workflow: Test-Driven Development and incremental commits.
 
-## Phase 1: Project Scaffolding & Character Foundation
+## Phase 1: Project Scaffolding & Character Foundation [checkpoint: 7fc385e]
 *   [x] **Task: Initialize Next.js [~] **Task: Initialize Next.js & Firebase** Firebase** (b31e64c)
     *   [ ] Write Tests: Verify Firebase configuration and project initialization.
     *   [ ] Implement: `npx create-next-app` (using the tech-stack guidelines) and set up Firebase SDK.
