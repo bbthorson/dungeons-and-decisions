@@ -29,7 +29,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
     *   [ ] Implement: Create `services/partyService.ts` to manage party composition and state.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 3: Merging' (Protocol in workflow.md)**
 
-## Phase 4: The Questing Dashboard
+## Phase 4: The Questing Dashboard [checkpoint: 1715af9]
 *   [x] **Task: Build the "Contextual Map" UI** (168a81e)
     *   [ ] Write Tests: Verify that the dashboard correctly displays the mapping of categories to cards.
     *   [ ] Implement: Create the `QuestDashboard` and `LoadoutMap` components using Framer Motion for "Magical" accents.
