@@ -6,7 +6,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
 *   [x] **Task: Initialize Next.js [~] **Task: Initialize Next.js & Firebase** Firebase** (b31e64c)
     *   [ ] Write Tests: Verify Firebase configuration and project initialization.
     *   [ ] Implement: `npx create-next-app` (using the tech-stack guidelines) and set up Firebase SDK.
-*   [ ] **Task: Define Character & Party Schemas**
+*   [x] **Task: Define Character [~] **Task: Define Character & Party Schemas** Party Schemas** (0319588)
     *   [ ] Write Tests: Validate TypeScript interfaces for `Character`, `Party`, and `Card`.
     *   [ ] Implement: Create `types/index.ts` with the "Ludology of the Ledger" definitions.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)**
