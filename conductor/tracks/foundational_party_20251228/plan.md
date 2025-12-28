@@ -33,7 +33,7 @@ This plan follows the project workflow: Test-Driven Development and incremental 
 *   [x] **Task: Build the "Contextual Map" UI** (168a81e)
     *   [ ] Write Tests: Verify that the dashboard correctly displays the mapping of categories to cards.
     *   [ ] Implement: Create the `QuestDashboard` and `LoadoutMap` components using Framer Motion for "Magical" accents.
-*   [ ] **Task: Manual Inventory Management**
+*   [x] **Task: Manual Inventory Management** (6bda777)
     *   [ ] Write Tests: Verify that users can add/edit card names in their "Inventory."
     *   [ ] Implement: Build the inventory edit UI within the dashboard.
 *   [ ] **Task: Conductor - User Manual Verification 'Phase 4: Dashboard' (Protocol in workflow.md)**
