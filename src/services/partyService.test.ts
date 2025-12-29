@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { generateInviteToken, resolveInviteToken, createParty, getParty } from './partyService'
-import { setDoc, getDoc, doc, addDoc, collection } from 'firebase/firestore'
+import { setDoc, getDoc, addDoc, collection } from 'firebase/firestore'
 import { PartyComposition } from '@/types'
 
 vi.mock('firebase/firestore', () => ({
@@ -37,8 +37,8 @@ describe('partyService', () => {
         inviterUid: 'user1',
         createdAt: Date.now(),
       }
-      
-      // @ts-ignore
+
+      // @ts-expect-error - mocking getDoc
       getDoc.mockResolvedValueOnce({
         exists: () => true,
         data: () => mockTokenData,
@@ -49,7 +49,7 @@ describe('partyService', () => {
     })
 
     it('should return null for an invalid token', async () => {
-      // @ts-ignore
+      // @ts-expect-error - mocking getDoc
       getDoc.mockResolvedValueOnce({
         exists: () => false,
       })
@@ -80,7 +80,7 @@ describe('partyService', () => {
         name: 'Test Guild',
       }
 
-      // @ts-ignore
+      // @ts-expect-error - mocking getDoc
       getDoc.mockResolvedValueOnce({
         exists: () => true,
         data: () => mockParty,
@@ -92,7 +92,7 @@ describe('partyService', () => {
     })
 
     it('should return null if party does not exist', async () => {
-      // @ts-ignore
+      // @ts-expect-error - mocking getDoc
       getDoc.mockResolvedValueOnce({
         exists: () => false,
       })

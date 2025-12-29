@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-// @ts-ignore - types don't exist yet
-import { CharacterClass, CharacterRace, PartyComposition } from './index'
+// @ts-expect-error - types are imported dynamically below
+import './index'
 
 describe('Character & Party Schemas', () => {
   it('should have the correct character classes', async () => {

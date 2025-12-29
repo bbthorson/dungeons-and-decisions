@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { initializeApp, getApps } from 'firebase/app'
+import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
@@ -20,14 +20,14 @@ describe('Firebase Initialization', () => {
   it('should initialize firebase app with config', async () => {
     // Import the file under test
     const { app } = await import('./firebase')
-    
+
     expect(initializeApp).toHaveBeenCalled()
     expect(app).toBeDefined()
   })
 
   it('should initialize auth and firestore', async () => {
     const { auth, db } = await import('./firebase')
-    
+
     expect(getAuth).toHaveBeenCalled()
     expect(getFirestore).toHaveBeenCalled()
     expect(auth).toBeDefined()

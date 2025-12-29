@@ -11,7 +11,6 @@ interface AssessmentFormProps {
 const AssessmentForm: React.FC<AssessmentFormProps> = ({ onComplete }) => {
   const [step, setStep] = useState(1)
   const [selectedClass, setSelectedClass] = useState<CharacterClass | null>(null)
-  const [selectedRace, setSelectedRace] = useState<CharacterRace | null>(null)
 
   const handleClassSelect = (cls: CharacterClass) => {
     setSelectedClass(cls)
@@ -19,7 +18,6 @@ const AssessmentForm: React.FC<AssessmentFormProps> = ({ onComplete }) => {
   }
 
   const handleRaceSelect = (race: CharacterRace) => {
-    setSelectedRace(race)
     if (selectedClass) {
       onComplete({ class: selectedClass, race })
     }

@@ -1,7 +1,15 @@
-import { doc, setDoc, getDoc, collection, serverTimestamp, addDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, serverTimestamp, addDoc, FieldValue } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { v4 as uuidv4 } from 'uuid';
 import { Party } from '@/types';
+
+export interface Invite {
+  inviterUid: string;
+  createdAt: FieldValue;
+  status: 'pending' | 'accepted' | 'declined';
+  acceptedBy?: string;
+  partyId?: string;
+}
 
 /**
  * Generates a unique invite token for a user and saves it to Firestore.
@@ -11,13 +19,13 @@ import { Party } from '@/types';
 export const generateInviteToken = async (inviterUid: string): Promise<string> => {
   const token = uuidv4();
   const inviteRef = doc(db, 'invites', token);
-  
+
   await setDoc(inviteRef, {
     inviterUid,
     createdAt: serverTimestamp(),
     status: 'pending'
   });
-  
+
   return token;
 };
 
@@ -26,14 +34,14 @@ export const generateInviteToken = async (inviterUid: string): Promise<string> =
  * @param token The invite token to resolve.
  * @returns The invite data or null if not found.
  */
-export const resolveInviteToken = async (token: string): Promise<any | null> => {
+export const resolveInviteToken = async (token: string): Promise<Invite | null> => {
   const inviteRef = doc(db, 'invites', token);
   const inviteSnap = await getDoc(inviteRef);
-  
+
   if (inviteSnap.exists()) {
-    return inviteSnap.data();
+    return inviteSnap.data() as Invite;
   }
-  
+
   return null;
 };
 
@@ -60,11 +68,11 @@ export const createParty = async (partyData: Omit<Party, 'id'>): Promise<string>
 export const getParty = async (partyId: string): Promise<Party | null> => {
   const partyRef = doc(db, 'parties', partyId);
   const partySnap = await getDoc(partyRef);
-  
+
   if (partySnap.exists()) {
     return { id: partySnap.id, ...partySnap.data() } as Party;
   }
-  
+
   return null;
 };
 
