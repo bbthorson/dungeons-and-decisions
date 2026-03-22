@@ -3,6 +3,7 @@
 import React from 'react'
 import LoadoutMap from './LoadoutMap'
 import { Party, Character } from '@/types'
+import { generateLoadout } from '@/services/loadoutService'
 import { Map, Users, Trophy } from 'lucide-react'
 
 interface QuestDashboardProps {
@@ -11,13 +12,7 @@ interface QuestDashboardProps {
 }
 
 const QuestDashboard: React.FC<QuestDashboardProps> = ({ party, characters }) => {
-  // Mock logic for recommended cards (MVP: just use what's in inventory)
-  // In a real version, this would be computed based on benefits
-  const mockMapping = [
-    { category: 'Dining', cardName: characters[0]?.inventory[0]?.name || 'No Card', goalName: party.lootGoals[0]?.name || 'General' },
-    { category: 'Groceries', cardName: characters[0]?.inventory[1]?.name || 'No Card', goalName: party.lootGoals[0]?.name || 'General' },
-    { category: 'Travel', cardName: characters[1]?.inventory[0]?.name || 'No Card', goalName: party.lootGoals[0]?.name || 'General' },
-  ]
+  const loadout = generateLoadout(characters, party)
 
   return (
     <div className="min-h-screen bg-[#2d1b1a] p-4 md:p-8">
@@ -44,7 +39,7 @@ const QuestDashboard: React.FC<QuestDashboardProps> = ({ party, characters }) =>
             <div className="flex items-center gap-2 text-[#f4e4bc] text-2xl font-bold mb-4">
               <Map className="w-7 h-7" /> Quest Log
             </div>
-            <LoadoutMap mapping={mockMapping} />
+            <LoadoutMap loadout={loadout} />
           </section>
 
           {/* Party Members Side Bar */}
@@ -57,9 +52,9 @@ const QuestDashboard: React.FC<QuestDashboardProps> = ({ party, characters }) =>
                 <div className="text-xl font-bold text-[#4a2c2a]">{char.displayName}</div>
                 <div className="text-sm text-[#8b4513] font-bold uppercase">{char.race} {char.class}</div>
                 <div className="mt-2 h-2 bg-[#d2b48c] rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-blue-500" 
-                    style={{ width: `${(char.experience % 100)}%` }} 
+                  <div
+                    className="h-full bg-blue-500"
+                    style={{ width: `${(char.experience % 100)}%` }}
                   />
                 </div>
                 <div className="text-right text-xs mt-1 text-[#4a2c2a]">XP: {char.experience}</div>

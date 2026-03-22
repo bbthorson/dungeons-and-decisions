@@ -27,13 +27,33 @@ export interface Character {
   experience: number;
   level: number;
   inventory: Card[];
+  partyId?: string;
 }
+
+export type SpendingCategory =
+  | 'dining'
+  | 'groceries'
+  | 'travel'
+  | 'gas'
+  | 'streaming'
+  | 'online_shopping'
+  | 'other';
 
 export interface Card {
   id: string;
   name: string;
   issuer: string;
   lastFour?: string;
+  rewardRates?: Partial<Record<SpendingCategory, number>>; // multiplier per category (e.g., 4 = 4x)
+  baseRate?: number; // default multiplier for unlisted categories
+}
+
+export interface LoadoutEntry {
+  category: SpendingCategory;
+  cardId: string;
+  cardName: string;
+  rate: number;
+  goalName?: string;
 }
 
 export interface Party {

@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, collection, serverTimestamp, addDoc, FieldValue } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, collection, serverTimestamp, addDoc, FieldValue, arrayUnion } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { v4 as uuidv4 } from 'uuid';
 import { Party } from '@/types';
@@ -13,8 +13,6 @@ export interface Invite {
 
 /**
  * Generates a unique invite token for a user and saves it to Firestore.
- * @param inviterUid The UID of the user sending the invitation.
- * @returns The unique invite token.
  */
 export const generateInviteToken = async (inviterUid: string): Promise<string> => {
   const token = uuidv4();
@@ -31,8 +29,6 @@ export const generateInviteToken = async (inviterUid: string): Promise<string> =
 
 /**
  * Resolves an invite token from Firestore.
- * @param token The invite token to resolve.
- * @returns The invite data or null if not found.
  */
 export const resolveInviteToken = async (token: string): Promise<Invite | null> => {
   const inviteRef = doc(db, 'invites', token);
@@ -46,9 +42,31 @@ export const resolveInviteToken = async (token: string): Promise<Invite | null> 
 };
 
 /**
+ * Accepts an invite — marks it accepted and returns the inviter's UID.
+ */
+export const acceptInvite = async (token: string, accepterUid: string): Promise<string> => {
+  const inviteRef = doc(db, 'invites', token);
+  const inviteSnap = await getDoc(inviteRef);
+
+  if (!inviteSnap.exists()) {
+    throw new Error('Invite not found');
+  }
+
+  const invite = inviteSnap.data() as Invite;
+  if (invite.status !== 'pending') {
+    throw new Error('Invite already used');
+  }
+
+  await updateDoc(inviteRef, {
+    status: 'accepted',
+    acceptedBy: accepterUid,
+  });
+
+  return invite.inviterUid;
+};
+
+/**
  * Creates a new party in Firestore.
- * @param partyData The party data to create.
- * @returns The created party ID.
  */
 export const createParty = async (partyData: Omit<Party, 'id'>): Promise<string> => {
   const partyRef = collection(db, 'parties');
@@ -61,9 +79,18 @@ export const createParty = async (partyData: Omit<Party, 'id'>): Promise<string>
 };
 
 /**
+ * Adds a member to an existing party.
+ */
+export const addMemberToParty = async (partyId: string, memberUid: string): Promise<void> => {
+  const partyRef = doc(db, 'parties', partyId);
+  await updateDoc(partyRef, {
+    members: arrayUnion(memberUid),
+    updatedAt: serverTimestamp(),
+  });
+};
+
+/**
  * Retrieves a party from Firestore by ID.
- * @param partyId The ID of the party to retrieve.
- * @returns The party data or null if not found.
  */
 export const getParty = async (partyId: string): Promise<Party | null> => {
   const partyRef = doc(db, 'parties', partyId);
@@ -75,4 +102,3 @@ export const getParty = async (partyId: string): Promise<Party | null> => {
 
   return null;
 };
-
