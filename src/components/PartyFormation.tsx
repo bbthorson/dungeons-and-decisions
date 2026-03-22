@@ -7,9 +7,11 @@ import { Users, Link, UserPlus, Shield, Swords, HandshakeIcon } from 'lucide-rea
 
 interface PartyFormationProps {
   currentCharacter: Character
-  onInvite: () => Promise<string> // returns invite token/link
+  partnerName?: string // set when joiner has accepted an invite
+  isJoiner: boolean
+  onInvite: () => Promise<string>
   onJoin: (token: string) => Promise<void>
-  onCompositionSelect: (composition: PartyComposition) => void
+  onCreateParty: (name: string, composition: PartyComposition) => void
 }
 
 const compositionDescriptions: Record<
@@ -41,14 +43,20 @@ const compositionDescriptions: Record<
 
 const PartyFormation: React.FC<PartyFormationProps> = ({
   currentCharacter,
+  partnerName,
+  isJoiner,
   onInvite,
   onJoin,
-  onCompositionSelect,
+  onCreateParty,
 }) => {
-  const [step, setStep] = useState<'intro' | 'invite' | 'join' | 'composition'>('intro')
+  const [step, setStep] = useState<'intro' | 'invite' | 'join' | 'composition'>(
+    isJoiner ? 'composition' : 'intro'
+  )
   const [inviteLink, setInviteLink] = useState<string | null>(null)
   const [joinToken, setJoinToken] = useState('')
   const [copied, setCopied] = useState(false)
+  const [partyName, setPartyName] = useState('')
+  const [selectedComposition, setSelectedComposition] = useState<PartyComposition | null>(null)
 
   const handleGenerateInvite = async () => {
     const token = await onInvite()
@@ -67,7 +75,12 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
   const handleJoinSubmit = async () => {
     if (joinToken.trim()) {
       await onJoin(joinToken.trim())
-      setStep('composition')
+    }
+  }
+
+  const handleFinalCreate = () => {
+    if (selectedComposition && partyName.trim()) {
+      onCreateParty(partyName.trim(), selectedComposition)
     }
   }
 
@@ -158,8 +171,9 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
             </h2>
             <p className="text-[#6b4c3b] mb-6">
               Share this code with your partner. Once they complete their own
-              assessment and enter this code, you&apos;ll choose your Party
-              Composition together.
+              assessment and enter this code, <strong>they&apos;ll</strong> choose
+              the Party Composition — because the person who sets the complexity
+              ceiling should be the one who has to live with it.
             </p>
             <div className="bg-[#d2b48c] border-2 border-[#8b4513] rounded p-4 flex items-center justify-between gap-4">
               <code className="text-lg font-mono text-[#4a2c2a] break-all flex-1">
@@ -173,9 +187,14 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
               </button>
             </div>
             <p className="text-[#8b7355] text-sm mt-4">
-              When your partner joins, you&apos;ll both move on to selecting your
-              Party Composition.
+              Once your partner joins, you&apos;ll both land on the shared dashboard.
             </p>
+            <button
+              onClick={() => setStep('composition')}
+              className="mt-4 w-full text-center text-[#8b7355] hover:text-[#4a2c2a] text-sm transition-colors underline underline-offset-2"
+            >
+              Don&apos;t want to wait? Set up solo for now
+            </button>
           </motion.div>
         )}
 
@@ -198,7 +217,8 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
               Join a Party
             </h2>
             <p className="text-[#6b4c3b] mb-6">
-              Enter the invite code your partner shared with you.
+              Enter the invite code your partner shared with you. You&apos;ll
+              get to name the party and choose how complex the strategy should be.
             </p>
             <div className="flex gap-3">
               <input
@@ -219,8 +239,8 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
           </motion.div>
         )}
 
-        {/* Step: Choose party composition */}
-        {step === 'composition' && (
+        {/* Step: Name the party + choose composition */}
+        {step === 'composition' && !selectedComposition && (
           <motion.div
             key="composition"
             initial={{ opacity: 0, x: 20 }}
@@ -232,11 +252,19 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
               <Users className="w-7 h-7 inline mr-2" />
               Choose Your Party Composition
             </h2>
-            <p className="text-[#6b4c3b] mb-6 text-lg leading-relaxed">
-              This is the most important choice. It determines how complex your
-              household strategy will be. Pick the one that honestly describes
-              how you and your partner want to engage with this.
-            </p>
+            {isJoiner && partnerName ? (
+              <p className="text-[#6b4c3b] mb-6 text-lg leading-relaxed">
+                You&apos;re joining <strong>{partnerName}&apos;s</strong> quest.
+                This choice is yours — it sets the complexity ceiling for your
+                household strategy. Pick what honestly describes how much you
+                want to engage with this.
+              </p>
+            ) : (
+              <p className="text-[#6b4c3b] mb-6 text-lg leading-relaxed">
+                This determines how complex your household strategy will be.
+                Pick the one that honestly describes how you want to engage.
+              </p>
+            )}
             <div className="space-y-4">
               {Object.values(PartyComposition).map((comp) => {
                 const info = compositionDescriptions[comp]
@@ -244,7 +272,7 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
                 return (
                   <button
                     key={comp}
-                    onClick={() => onCompositionSelect(comp)}
+                    onClick={() => setSelectedComposition(comp)}
                     className="w-full p-5 bg-[#d2b48c] border-2 border-[#8b4513] rounded hover:bg-[#8b4513] hover:text-white transition-colors text-left group"
                   >
                     <div className="flex items-center gap-3 mb-2">
@@ -264,6 +292,54 @@ const PartyFormation: React.FC<PartyFormationProps> = ({
                 )
               })}
             </div>
+          </motion.div>
+        )}
+
+        {/* Step: Name the party (after composition is chosen) */}
+        {step === 'composition' && selectedComposition && (
+          <motion.div
+            key="naming"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="relative z-10"
+          >
+            <button
+              onClick={() => setSelectedComposition(null)}
+              className="text-[#8b4513] hover:text-[#4a2c2a] mb-4 text-sm font-semibold transition-colors"
+            >
+              &larr; Change composition
+            </button>
+            <h2 className="text-3xl font-bold mb-2 text-[#4a2c2a] border-b-2 border-[#8b4513] pb-2">
+              Name Your Party
+            </h2>
+            <p className="text-[#6b4c3b] mb-6">
+              Every great adventuring party needs a name. Pick something you&apos;ll
+              both recognize on the dashboard.
+            </p>
+
+            <div className="bg-[#d2b48c] border-2 border-[#8b4513] rounded p-4 mb-6">
+              <div className="text-xs font-bold text-[#4a2c2a] uppercase tracking-wide">
+                Composition
+              </div>
+              <div className="text-lg font-bold text-[#4a2c2a]">{selectedComposition}</div>
+            </div>
+
+            <input
+              type="text"
+              value={partyName}
+              onChange={(e) => setPartyName(e.target.value)}
+              placeholder="e.g., The Gold Hoarders, Team Thorson"
+              autoFocus
+              className="w-full p-3 bg-white border-2 border-[#8b4513] rounded text-[#4a2c2a] placeholder:text-[#c4a882] focus:outline-none focus:ring-2 focus:ring-[#8b4513] mb-4"
+            />
+            <button
+              onClick={handleFinalCreate}
+              disabled={!partyName.trim()}
+              className="w-full p-3 bg-[#8b4513] text-[#f4e4bc] font-bold rounded hover:bg-[#a0522d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-lg"
+            >
+              Begin the Quest
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

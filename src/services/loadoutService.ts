@@ -20,22 +20,19 @@ const CATEGORY_LABELS: Record<SpendingCategory, string> = {
   other: 'Everything Else',
 }
 
-/**
- * Returns the effective reward rate for a card in a given category.
- */
+interface OwnedCard extends Card {
+  ownerName: string
+}
+
 function getRate(card: Card, category: SpendingCategory): number {
   return card.rewardRates?.[category] ?? card.baseRate ?? 1
 }
 
-/**
- * For each spending category, find the card across all characters
- * that earns the highest rate.
- */
 function computeOptimalLoadout(
   characters: Character[],
   party: Party,
 ): LoadoutEntry[] {
-  const allCards = characters.flatMap((c) =>
+  const allCards: OwnedCard[] = characters.flatMap((c) =>
     c.inventory.map((card) => ({ ...card, ownerName: c.displayName }))
   )
 
@@ -44,6 +41,7 @@ function computeOptimalLoadout(
       category: cat,
       cardId: '',
       cardName: 'No cards yet',
+      ownerName: '',
       rate: 0,
       goalName: party.lootGoals[0]?.name,
     }))
@@ -65,22 +63,17 @@ function computeOptimalLoadout(
       category,
       cardId: bestCard.id,
       cardName: bestCard.name,
+      ownerName: bestCard.ownerName,
       rate: bestRate,
       goalName: party.lootGoals[0]?.name,
     }
   })
 }
 
-/**
- * Filters the loadout based on party composition complexity tolerance.
- * - DualAvoider: collapse to at most 2 unique cards
- * - Standard: up to 4 unique cards
- * - Rivalry: full optimization, no limit
- */
 function applyComplexityFilter(
   loadout: LoadoutEntry[],
   composition: PartyComposition,
-  allCards: Card[],
+  allCards: OwnedCard[],
 ): LoadoutEntry[] {
   const maxCards =
     composition === PartyComposition.DualAvoider
@@ -89,19 +82,16 @@ function applyComplexityFilter(
         ? 4
         : Infinity
 
-  // Count unique cards used
   const usedCardIds = [...new Set(loadout.map((e) => e.cardId).filter(Boolean))]
 
   if (usedCardIds.length <= maxCards) return loadout
 
-  // Rank cards by how many categories they're "best" in
   const cardWins = new Map<string, number>()
   for (const entry of loadout) {
     if (!entry.cardId) continue
     cardWins.set(entry.cardId, (cardWins.get(entry.cardId) ?? 0) + 1)
   }
 
-  // Keep only the top N cards
   const topCards = [...cardWins.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, maxCards)
@@ -109,12 +99,10 @@ function applyComplexityFilter(
 
   const topCardSet = new Set(topCards)
 
-  // For categories where the best card was cut, reassign to the best remaining card
   return loadout.map((entry) => {
     if (topCardSet.has(entry.cardId)) return entry
 
-    // Find best allowed card for this category
-    let bestCard: Card | null = null
+    let bestCard: OwnedCard | null = null
     let bestRate = 0
     for (const card of allCards) {
       if (!topCardSet.has(card.id)) continue
@@ -131,20 +119,20 @@ function applyComplexityFilter(
       ...entry,
       cardId: bestCard.id,
       cardName: bestCard.name,
+      ownerName: bestCard.ownerName,
       rate: bestRate,
     }
   })
 }
 
-/**
- * Main entry point: generates the recommended loadout for a party.
- */
 export function generateLoadout(
   characters: Character[],
   party: Party,
 ): LoadoutEntry[] {
   const optimal = computeOptimalLoadout(characters, party)
-  const allCards = characters.flatMap((c) => c.inventory)
+  const allCards: OwnedCard[] = characters.flatMap((c) =>
+    c.inventory.map((card) => ({ ...card, ownerName: c.displayName }))
+  )
   return applyComplexityFilter(optimal, party.composition, allCards)
 }
 

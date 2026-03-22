@@ -57,7 +57,12 @@ const LoadoutMap: React.FC<LoadoutMapProps> = ({ loadout }) => {
                 <div className="text-sm font-bold text-[#4a2c2a] uppercase tracking-tighter">
                   {CATEGORY_LABELS[entry.category]}
                 </div>
-                <div className="text-lg font-bold text-[#1a1a1a] flex items-center gap-2">
+                <div className="text-lg font-bold text-[#1a1a1a] flex items-center gap-2 flex-wrap">
+                  {entry.ownerName && (
+                    <span className="text-xs bg-[#4a2c2a] text-[#f4e4bc] px-2 py-0.5 rounded-full">
+                      {entry.ownerName}&apos;s
+                    </span>
+                  )}
                   {entry.cardName}
                   {entry.rate > 0 && (
                     <span className="text-xs bg-[#2d1b4d] text-[#a5b4fc] px-2 py-0.5 rounded-full border border-[#4f46e5]">

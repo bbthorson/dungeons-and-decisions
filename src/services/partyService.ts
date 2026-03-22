@@ -1,7 +1,7 @@
-import { doc, setDoc, getDoc, updateDoc, collection, serverTimestamp, addDoc, FieldValue, arrayUnion } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, collection, serverTimestamp, addDoc, FieldValue, arrayUnion, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { v4 as uuidv4 } from 'uuid';
-import { Party } from '@/types';
+import { Party, LootGoal } from '@/types';
 
 export interface Invite {
   inviterUid: string;
@@ -101,4 +101,26 @@ export const getParty = async (partyId: string): Promise<Party | null> => {
   }
 
   return null;
+};
+
+/**
+ * Finds a party that a user is a member of.
+ */
+export const findPartyByMember = async (uid: string): Promise<Party | null> => {
+  const q = query(collection(db, 'parties'), where('members', 'array-contains', uid));
+  const snap = await getDocs(q);
+  if (snap.empty) return null;
+  const docSnap = snap.docs[0];
+  return { id: docSnap.id, ...docSnap.data() } as Party;
+};
+
+/**
+ * Updates the loot goals on a party.
+ */
+export const updateLootGoals = async (partyId: string, lootGoals: LootGoal[]): Promise<void> => {
+  const partyRef = doc(db, 'parties', partyId);
+  await updateDoc(partyRef, {
+    lootGoals,
+    updatedAt: serverTimestamp(),
+  });
 };

@@ -44,14 +44,15 @@ export interface Card {
   name: string;
   issuer: string;
   lastFour?: string;
-  rewardRates?: Partial<Record<SpendingCategory, number>>; // multiplier per category (e.g., 4 = 4x)
-  baseRate?: number; // default multiplier for unlisted categories
+  rewardRates?: Partial<Record<SpendingCategory, number>>;
+  baseRate?: number;
 }
 
 export interface LoadoutEntry {
   category: SpendingCategory;
   cardId: string;
   cardName: string;
+  ownerName: string;
   rate: number;
   goalName?: string;
 }
@@ -60,7 +61,7 @@ export interface Party {
   id: string;
   name: string;
   composition: PartyComposition;
-  members: string[]; // Array of character UIDs
+  members: string[];
   lootGoals: LootGoal[];
 }
 
@@ -69,4 +70,25 @@ export interface LootGoal {
   name: string;
   targetMana: number;
   currentMana: number;
+  proposedBy: string; // displayName of who added it
+}
+
+// Dice roll types for future use
+export type DieType = 'd4' | 'd6' | 'd8' | 'd10' | 'd12' | 'd20';
+
+export interface DiceRoll {
+  die: DieType;
+  result: number;
+  label?: string; // e.g., "Who picks the restaurant?"
+  options?: string[]; // mapped outcomes, e.g., ["Partner A picks", "Partner B picks"]
+}
+
+export interface DiceChallenge {
+  id: string;
+  question: string;
+  die: DieType;
+  options: string[];
+  result?: DiceRoll;
+  createdBy: string;
+  createdAt: number;
 }
