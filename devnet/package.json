@@ -1,0 +1,10 @@
+{
+  "name": "dungeons-and-decisions-devnet",
+  "private": true,
+  "type": "module",
+  "description": "Local atproto network for development and end-to-end tests. Kept apart so the app's install stays small.",
+  "dependencies": {
+    "@atproto/dev-env": "0.10.3",
+    "playwright": "1.63.0"
+  }
+}

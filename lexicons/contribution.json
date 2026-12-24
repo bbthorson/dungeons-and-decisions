@@ -1,0 +1,21 @@
+{
+  "lexicon": 1,
+  "id": "{{nsid}}.contribution",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Money its author says they've put toward a goal. A tally only: no money moves.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["goalOwner", "goalKey", "amount", "createdAt"],
+        "properties": {
+          "goalOwner": { "type": "string", "format": "did", "description": "Whose account holds the goal: either partner's." },
+          "goalKey": { "type": "string", "format": "record-key" },
+          "amount": { "type": "integer", "minimum": 1, "maximum": 100000000000, "description": "In cents." },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "lexicon": 1,
+  "id": "{{nsid}}.card",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A rewards card its author holds. Never holds a card or account number.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["name", "issuer", "baseRate", "createdAt"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxGraphemes": 80, "maxLength": 800 },
+          "issuer": { "type": "string", "minLength": 1, "maxGraphemes": 80, "maxLength": 800 },
+          "baseRate": { "type": "ref", "ref": "#rate" },
+          "categoryRates": { "type": "ref", "ref": "#categoryRates" },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    },
+    "rate": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000,
+      "description": "Reward rate in hundredths, because atproto has no decimals: 150 is 1.5x."
+    },
+    "categoryRates": {
+      "type": "object",
+      "description": "Rates that beat the base rate, by spending category.",
+      "properties": {
+        "dining": { "type": "ref", "ref": "#rate" },
+        "groceries": { "type": "ref", "ref": "#rate" },
+        "travel": { "type": "ref", "ref": "#rate" },
+        "gas": { "type": "ref", "ref": "#rate" },
+        "streaming": { "type": "ref", "ref": "#rate" },
+        "onlineShopping": { "type": "ref", "ref": "#rate" }
+      }
+    }
+  }
+}

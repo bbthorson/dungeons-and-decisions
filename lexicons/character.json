@@ -1,0 +1,38 @@
+{
+  "lexicon": 1,
+  "id": "{{nsid}}.character",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "What its author's quiz came to, for their partner to see. Never holds answers, scores or a class name.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["spending", "planning", "cards", "methodVersion", "createdAt"],
+        "properties": {
+          "spending": {
+            "type": "string",
+            "enum": ["hard", "between", "easy"],
+            "description": "How spending feels."
+          },
+          "planning": {
+            "type": "string",
+            "enum": ["ahead", "byEar"],
+            "description": "Whether they plan their money ahead."
+          },
+          "cards": {
+            "type": "string",
+            "enum": ["simple", "balanced", "everyEdge"],
+            "description": "How many cards they'd happily juggle: up to 2, up to 4, or any number."
+          },
+          "methodVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which version of the scoring this came from."
+          },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}
