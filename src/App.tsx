@@ -1,11 +1,11 @@
 import type { SpaceRefString } from '@atproto/syntax'
 import { useEffect, useState } from 'react'
-import { type User, signOut, startup } from './atproto/auth'
-import { parseInvite } from './atproto/invite'
+import { type User, signIn, signOut, startup } from './atproto/auth'
+import { inviteLink, parseInvite } from './atproto/invite'
 import { PartyScreen } from './screens/PartyScreen'
 import { SignIn } from './screens/SignIn'
 import { Start } from './screens/Start'
-import { Button, ErrorNote, useAction } from './ui'
+import { Button, ErrorNote, Panel, useAction } from './ui'
 
 export function App() {
   const [ready, setReady] = useState(false)
@@ -66,6 +66,8 @@ export function App() {
           <p>Opening up…</p>
         ) : !user ? (
           <SignIn invite={invite} />
+        ) : !user.approved ? (
+          <ApproveAgain user={user} invite={invite} />
         ) : space ? (
           <PartyScreen
             key={space}
@@ -87,5 +89,23 @@ export function App() {
         )}
       </main>
     </div>
+  )
+}
+
+/** For people who signed in before the app needed its latest permission. */
+function ApproveAgain({ user, invite }: { user: User; invite: SpaceRefString | null }) {
+  const { busy, error, run } = useAction()
+  const returnTo = invite ? new URL(inviteLink(location.origin, invite)).search : ''
+  return (
+    <Panel title="One more approval">
+      <p>
+        Hearth &amp; Hoard can now keep each person's character at your table. That's a new kind of record, so your account
+        needs you to approve the app again. Your cards stay where they are.
+      </p>
+      <ErrorNote error={error} />
+      <Button disabled={busy} onClick={() => run(() => signIn(user.did, returnTo))}>
+        {busy ? 'Opening your account…' : 'Continue'}
+      </Button>
+    </Panel>
   )
 }

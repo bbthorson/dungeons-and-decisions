@@ -9,7 +9,7 @@ const type = `${nsid}.party`
  * people sign in before our data types are published: otherwise their account
  * host looks the list up, and refuses if it can't.
  */
-const collections = [`${nsid}.member`, `${nsid}.card`]
+const collections = [`${nsid}.member`, `${nsid}.card`, `${nsid}.character`]
 
 /** What we ask an account host for, and nothing more. */
 export const SCOPE = [

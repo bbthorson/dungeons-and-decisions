@@ -3,6 +3,7 @@ import { Client } from '@atproto/lex'
 import { Spaces } from '@atproto/lex-space'
 import { BrowserOAuthClient } from '@atproto/oauth-client-browser'
 import type { DidString } from '@atproto/syntax'
+import { grantsScope } from '@bbthorson/atproto-cf-auth/spaces'
 import { SCOPE, productionClientMetadata } from './client-metadata'
 
 // Set only for the local test network (.env.devnet).
@@ -38,7 +39,12 @@ export const spaces = new Spaces({
   }),
 })
 
-export type User = { did: DidString; client: Client }
+export type User = {
+  did: DidString
+  client: Client
+  /** False when they last approved the app before it asked for something it needs now. */
+  approved: boolean
+}
 
 /**
  * Finishes a sign-in redirect or restores the last session. `returnTo` is what
@@ -46,18 +52,23 @@ export type User = { did: DidString; client: Client }
  */
 export const startup: Promise<{ user: User; returnTo: string | null } | null> = oauth
   .init()
-  .then((result) => {
+  .then(async (result) => {
     if (!result) return null
     const { session } = result
+    const { scope } = await session.getTokenInfo(false)
     return {
-      user: { did: session.did, client: new Client(session) },
+      user: {
+        did: session.did,
+        client: new Client(session),
+        approved: grantsScope(scope, SCOPE, session.did),
+      },
       returnTo: result.state ?? null,
     }
   })
 
-/** Leaves the page for the person's account host. */
-export async function signIn(handle: string, returnTo: string): Promise<void> {
-  await oauth.signInRedirect(handle, { state: returnTo })
+/** Leaves the page for the person's account host. Takes a handle or DID. */
+export async function signIn(identifier: string, returnTo: string): Promise<void> {
+  await oauth.signInRedirect(identifier, { state: returnTo })
 }
 
 export async function signOut(user: User): Promise<void> {

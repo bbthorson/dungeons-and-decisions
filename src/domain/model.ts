@@ -111,10 +111,12 @@ export const PLANNING_QUESTIONS = [
   },
 ] as const satisfies readonly Scale[]
 
+export type ScaleQuestion = Scale & { id: ScaleId }
+
 /** Ours, not from research. The choices are `SIMPLICITY_KEYS`. */
 export const CARDS_QUESTION = 'Between the two of you, how many cards would you happily juggle?'
 
-type ScaleId = (typeof SPENDING_QUESTIONS | typeof PLANNING_QUESTIONS)[number]['id']
+export type ScaleId = (typeof SPENDING_QUESTIONS | typeof PLANNING_QUESTIONS)[number]['id']
 export type Answers = Record<ScaleId, number> & { cards: Simplicity }
 
 /**

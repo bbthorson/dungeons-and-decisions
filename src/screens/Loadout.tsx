@@ -7,11 +7,17 @@ import { Panel } from '../ui'
 
 const STORAGE_KEY = 'simplicity'
 
-type Props = { partners: Partner[]; me: Partner['did'] }
+type Props = {
+  partners: Partner[]
+  me: Partner['did']
+  /** What the two quizzes came to, once both are done. */
+  suggested: Simplicity | null
+}
 
-export function Loadout({ partners, me }: Props) {
+export function Loadout({ partners, me, suggested }: Props) {
   // On this device only: sharing it would need a new kind of record.
-  const [simplicity, setSimplicity] = useState(() => toSimplicity(localStorage.getItem(STORAGE_KEY)))
+  const [chosen, setChosen] = useState(() => toSimplicity(localStorage.getItem(STORAGE_KEY)))
+  const simplicity = chosen ?? suggested ?? 'balanced'
 
   // Ties go to the first card, so both partners must list them in the same order.
   const cards = partners
@@ -21,7 +27,7 @@ export function Loadout({ partners, me }: Props) {
 
   function choose(next: Simplicity) {
     localStorage.setItem(STORAGE_KEY, next)
-    setSimplicity(next)
+    setChosen(next)
   }
 
   const loadout = buildLoadout(cards, SIMPLICITY[simplicity].maxCards)
@@ -50,7 +56,10 @@ export function Loadout({ partners, me }: Props) {
                   onChange={() => choose(key)}
                 />
                 <span>
-                  {SIMPLICITY[key].label} <span className="text-smoke text-sm">({SIMPLICITY[key].detail})</span>
+                  {SIMPLICITY[key].label} <span className="text-smoke text-sm">
+                    ({SIMPLICITY[key].detail}
+                    {key === suggested && ', from your quizzes'})
+                  </span>
                 </span>
               </label>
             ))}

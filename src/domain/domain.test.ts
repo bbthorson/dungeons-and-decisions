@@ -31,10 +31,10 @@ describe('buildLoadout', () => {
 })
 
 describe('toSimplicity', () => {
-  it('falls back when nothing usable was saved', () => {
+  it("ignores anything that isn't a choice", () => {
     expect(toSimplicity('simple')).toBe('simple')
-    expect(toSimplicity(null)).toBe('balanced')
-    expect(toSimplicity('toString')).toBe('balanced')
+    expect(toSimplicity(null)).toBeNull()
+    expect(toSimplicity('toString')).toBeNull()
   })
 })
 

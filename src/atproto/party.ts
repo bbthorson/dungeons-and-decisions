@@ -8,7 +8,8 @@ import {
   memberspace,
 } from '@atproto/lex-space'
 import type { DidString, SpaceRefString } from '@atproto/syntax'
-import { card, member, party } from '../lexicons'
+import { METHOD_VERSION, type Result } from '../domain/model'
+import { card, character, member, party } from '../lexicons'
 import { type User, resolveAccount, spaces } from './auth'
 import { partyOwner } from './invite'
 
@@ -26,6 +27,8 @@ export type Partner = {
   /** Null until they've joined by naming themselves. */
   displayName: string | null
   cards: PartyCard[]
+  /** Null until they've taken the quiz. */
+  result: Result | null
   /** Set when their account couldn't be read; the rest of the party still loads. */
   error: unknown
 }
@@ -64,7 +67,7 @@ export async function readParty(space: PartyClient): Promise<Partner[]> {
 }
 
 async function readPartner(space: PartyClient, did: DidString): Promise<Partner> {
-  const partner: Partner = { did, handle: null, displayName: null, cards: [], error: null }
+  const partner: Partner = { did, handle: null, displayName: null, cards: [], result: null, error: null }
   const identity = resolveAccount(did).catch(() => null)
   // Our own records come from our own account. Naming ourselves as `repo` would
   // need a repo that doesn't exist until our first write.
@@ -76,6 +79,11 @@ async function readPartner(space: PartyClient, did: DidString): Promise<Partner>
     for await (const record of space.listAll(card.$nsid, options)) {
       if (record.valid) partner.cards.push({ ...record.value, rkey: record.rkey })
     }
+    for await (const record of space.listAll(character.$nsid, options)) {
+      if (!record.valid) continue
+      const { spending, planning, cards } = record.value
+      partner.result = { spending, planning, cards }
+    }
   } catch (error) {
     partner.error = error
   }
@@ -85,6 +93,13 @@ async function readPartner(space: PartyClient, did: DidString): Promise<Partner>
 
 export async function setDisplayName(space: PartyClient, displayName: string): Promise<void> {
   await space.put(member.$build({ displayName, createdAt: currentDatetimeString() }))
+}
+
+/** Replaces any earlier result. */
+export async function saveResult(space: PartyClient, { spending, planning, cards }: Result): Promise<void> {
+  await space.put(
+    character.$build({ spending, planning, cards, methodVersion: METHOD_VERSION, createdAt: currentDatetimeString() }),
+  )
 }
 
 export async function addCard(space: PartyClient, input: NewCard): Promise<void> {

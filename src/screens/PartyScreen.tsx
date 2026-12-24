@@ -11,12 +11,17 @@ import {
   readParty,
   removeCard,
   removePartner,
+  saveResult,
   setDisplayName,
 } from '../atproto/party'
+import { comparePartners } from '../domain/model'
+import { nameOf } from '../domain/names'
 import { CATEGORIES, CATEGORY_KEYS, formatRate } from '../domain/rates'
 import { Button, ErrorNote, Field, Panel, lostAccess, useAction } from '../ui'
 import { AddCard } from './AddCard'
+import { Characters } from './Characters'
 import { Loadout } from './Loadout'
+import { Quiz } from './Quiz'
 
 type View = { partners: Partner[]; invited: User['did'][] }
 
@@ -26,6 +31,8 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   const space = useMemo(() => openParty(user, uri), [user, uri])
   const isOwner = partyOwner(uri) === user.did
   const [view, setView] = useState<View | null>(null)
+  const [quizzing, setQuizzing] = useState(false)
+  const [quizzed, setQuizzed] = useState(false)
   const { busy, error, run } = useAction()
 
   const refresh = useCallback(
@@ -70,11 +77,32 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   const me = view.partners.find(({ did }) => did === user.did)
   if (me && !me.error && !me.displayName) return <NameYourself space={space} onDone={refresh} />
   const partners = view.partners.filter(({ did }) => did !== user.did)
+  // A table seats two.
+  const partner = partners[0]
+
+  if (quizzing) {
+    return (
+      <Quiz
+        onCancel={() => setQuizzing(false)}
+        onDone={async (result) => {
+          await saveResult(space, result)
+          await refresh()
+          setQuizzed(true)
+          setQuizzing(false)
+        }}
+      />
+    )
+  }
 
   return (
     <>
       <ErrorNote error={error} />
-      <Loadout partners={view.partners} me={user.did} />
+      <Loadout
+        partners={view.partners}
+        me={user.did}
+        suggested={me?.result && partner?.result ? comparePartners(me.result, partner.result).cards : null}
+      />
+      {me && !me.error && <Characters me={me} partner={partner} arriving={quizzed} onQuiz={() => setQuizzing(true)} />}
       {me && <Cards partner={me} title="Your cards" space={space} onChange={refresh} />}
       {me && <AddCard space={space} onAdded={refresh} />}
       {partners.map((partner) => (
@@ -86,10 +114,6 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
       </Button>
     </>
   )
-}
-
-function nameOf({ displayName, handle, did }: Partner): string {
-  return displayName ?? handle ?? did
 }
 
 function NameYourself({ space, onDone }: { space: PartyClient; onDone: () => Promise<unknown> }) {

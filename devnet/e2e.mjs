@@ -48,6 +48,21 @@ async function addCard(page, { name, issuer, everyday, dining }) {
   await page.getByRole('heading', { name, exact: true }).waitFor()
 }
 
+/** `spending` and `planning` are one answer per question, in order. */
+async function takeQuiz(page, { start = 'Take the quiz', spending, planning, cards }) {
+  await page.getByRole('button', { name: start }).click()
+  for (const part of [spending, planning]) {
+    const questions = page.getByRole('group')
+    assert.equal(await questions.count(), part.length)
+    for (const [index, answer] of part.entries()) {
+      await questions.nth(index).getByRole('radio').nth(answer - 1).check()
+    }
+    await page.getByRole('button', { name: 'Next' }).click()
+  }
+  await page.getByLabel(cards).check()
+  await page.getByRole('button', { name: 'See my character' }).click()
+}
+
 const seesCard = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor()
 const picks = (page, row) => page.getByRole('row', { name: row }).waitFor()
 const checkForUpdates = (page) => page.getByRole('button', { name: 'Check for updates' }).click()
@@ -119,6 +134,74 @@ try {
     await shoot(alice, 'loadout')
     await alice.reload()
     assert(await alice.getByLabel('Keep it simple').isChecked())
+  })
+
+  await step('Alice takes the quiz, and Bob is told but not shown', async () => {
+    // Alice hasn't picked by hand on this visit, so the quizzes decide.
+    await alice.evaluate(() => localStorage.removeItem('simplicity'))
+    await alice.reload()
+    await alice.getByRole('button', { name: 'Take the quiz' }).click()
+    await alice.getByRole('button', { name: 'Next' }).click()
+    // Unanswered questions hold the quiz where it is.
+    await alice.getByRole('heading', { name: 'Part 1 of 3: Spending' }).waitFor()
+    await shoot(alice, 'quiz')
+    await alice.getByRole('button', { name: 'Not now' }).click()
+    await takeQuiz(alice, { spending: [1, 1, 5, 5], planning: [6, 6, 6, 6, 6, 6], cards: 'Every edge' })
+    await alice.getByRole('heading', { name: 'Paladin' }).waitFor()
+    assert(await alice.getByRole('heading', { name: 'Paladin' }).evaluate((el) => el.getBoundingClientRect().top < 300))
+    await alice.getByText("You'll see your table once Bob has taken the quiz too.").waitFor()
+    await checkForUpdates(bob)
+    await bob.getByText('Alice has a character already.').waitFor()
+    assert.equal(await bob.getByText('Paladin').count(), 0)
+  })
+
+  await step('Bob takes it, and both see the same table', async () => {
+    await takeQuiz(bob, { spending: [11, 5, 1, 1], planning: [1, 1, 1, 1, 1, 1], cards: 'Keep it simple' })
+    await bob.getByRole('heading', { name: 'What I told Alice' }).waitFor()
+    await checkForUpdates(alice)
+    for (const page of [alice, bob]) {
+      await page.getByRole('heading', { name: 'Paladin' }).waitFor()
+      await page.getByRole('heading', { name: 'Barbarian' }).waitFor()
+      await page.getByRole('heading', { name: 'Salt & Honey' }).waitFor()
+      // The smaller of the two card answers.
+      assert(await page.getByLabel('Keep it simple').isChecked())
+    }
+    await shoot(alice, 'characters')
+    await takeQuiz(bob, { start: 'Take it again', spending: [1, 1, 5, 5], planning: [1, 1, 1, 1, 1, 1], cards: 'Balanced' })
+    await bob.getByRole('heading', { name: 'The Quiet Corner' }).waitFor()
+  })
+
+  await step('Someone who signed in before the quiz existed approves the app again', async () => {
+    const page = await person('alice, earlier')
+    const metadata = '**/src/atproto/client-metadata.ts*'
+    await page.route(metadata, async (route) => {
+      const response = await route.fetch()
+      const body = await response.text()
+      const older = body.replace(/,\s*`\$\{nsid\}\.character`/, '')
+      assert.notEqual(older, body)
+      // Not cached, so the reload below gets today's version.
+      await route.fulfill({ contentType: 'text/javascript', headers: { 'cache-control': 'no-store' }, body: older })
+    })
+    await page.goto(APP)
+    await signIn(page, 'alice.test')
+    await seesCard(page, 'Gold')
+    await page.unroute(metadata)
+    await page.reload()
+    await page.getByRole('heading', { name: 'One more approval' }).waitFor().finally(() => shoot(page, 'approve-again'))
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForURL(/\/oauth\/authorize/)
+    const password = page.locator('input[type=password]')
+    const approve = page.getByRole('button', { name: /authorize|accept|allow/i })
+    await password.or(approve).first().waitFor()
+    if (await password.isVisible()) {
+      await password.fill('password')
+      await page.getByRole('button', { name: /sign in/i }).click()
+    }
+    await approve.click()
+    await page.waitForURL(`${APP}**`)
+    await seesCard(page, 'Gold')
+    await page.getByRole('heading', { name: 'Paladin' }).waitFor()
+    await page.context().close()
   })
 
   await step('Bob finds the table again after a reload', async () => {

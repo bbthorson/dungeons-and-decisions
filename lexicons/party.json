@@ -7,7 +7,7 @@
       "key": "literal:self",
       "title": "Hearth & Hoard table",
       "description": "A couple's private space for cards, points and shared goals.",
-      "collections": ["{{nsid}}.member", "{{nsid}}.card"]
+      "collections": ["{{nsid}}.member", "{{nsid}}.card", "{{nsid}}.character"]
     }
   }
 }
