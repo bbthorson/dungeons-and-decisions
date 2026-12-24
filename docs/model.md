@@ -25,9 +25,20 @@ We ask about cards outright because we found no research on who enjoys juggling 
 | **In between** | Wizard | Bard |
 | **Spending is easy** | Rogue | Barbarian |
 
-**For a pair,** we compare how far apart they are on spending, whether they differ on planning, and take
-the smaller card answer. This needs only each person's class and card choice, so **answers and scores are never
+**For a pair,** spending decides the table, and we add a line on who plans and take the smaller card answer:
+
+| | Table |
+|---|---|
+| Both find spending hard | The Quiet Corner |
+| Either is in between | The Window Seat |
+| Both find spending easy | The Long Table |
+| One hard, one easy | Salt & Honey |
+
+This needs only each person's three results (spending, planning and card choice), so **answers and scores are never
 shared**, not even with a partner. The cost is that two people either side of a cutoff look further apart than they are.
+Save those results and never the class name, so classes can be renamed later.
+
+The classes, the tables and the advice that comes with them are ours. No study tested them.
 
 ## What we can claim
 
@@ -51,7 +62,7 @@ The scales are only tested as written. Rewording, reordering or dropping a quest
 - **Show couples where they differ on spending.** Opposites tend to marry, and bigger differences go with more
   conflict over money [3].
 - **Don't let one person run everything.** When one partner handles the money, the other's financial knowledge can fall
-  behind [4]. The "one optimizes, one executes" party in `characters.ts` needs a rethink.
+  behind [4]. So when only one of them plans, we suggest going over the plan together.
 - **Say that rewards assume paying in full.** Among credit card users, 60% of spendthrifts carried debt, against 20% of
   tightwads [1].
 

@@ -5,7 +5,7 @@
  * Questions 1 to 10 are published scales. Their wording and scoring are only
  * tested as they stand, so don't reword, reorder or drop any.
  */
-import type { CLASSES } from './characters'
+import type { CLASSES, PLANNERS, TABLES } from './characters'
 import { SIMPLICITY, type Simplicity } from './simplicity'
 
 /** Change this whenever a question, a formula or a cutoff changes. */
@@ -117,8 +117,11 @@ export const CARDS_QUESTION = 'Between the two of you, how many cards would you 
 type ScaleId = (typeof SPENDING_QUESTIONS | typeof PLANNING_QUESTIONS)[number]['id']
 export type Answers = Record<ScaleId, number> & { cards: Simplicity }
 
-/** All a partner needs to see. Answers and scores stay with the person who gave them. */
-export type Result = { class: ClassKey; cards: Simplicity }
+/**
+ * All a partner needs to see. Answers and scores stay with the person who gave them.
+ * It holds traits and not a class, so a class can be renamed after people have saved results.
+ */
+export type Result = { spending: Spending; planning: Planning; cards: Simplicity }
 
 /** Our invention: the scales are tested, the classes are not. */
 const CLASS_FOR: Record<Spending, Record<Planning, ClassKey>> = {
@@ -151,38 +154,39 @@ export function toPlanning(score: number): Planning {
 }
 
 export function toResult(answers: Answers): Result {
-  const spending = toSpending(spendingScore(answers))
-  const planning = toPlanning(planningScore(answers))
-  return { class: CLASS_FOR[spending][planning], cards: answers.cards }
+  return {
+    spending: toSpending(spendingScore(answers)),
+    planning: toPlanning(planningScore(answers)),
+    cards: answers.cards,
+  }
 }
 
-/** Where a class sits, so partners can be compared without seeing each other's scores. */
-export function traitsOf(key: ClassKey): { spending: Spending; planning: Planning } {
-  for (const spending of ['hard', 'between', 'easy'] as const) {
-    for (const planning of ['ahead', 'byEar'] as const) {
-      if (CLASS_FOR[spending][planning] === key) return { spending, planning }
-    }
-  }
-  throw new Error(`No traits for ${key}`)
+export function classOf({ spending, planning }: Pick<Result, 'spending' | 'planning'>): ClassKey {
+  return CLASS_FOR[spending][planning]
 }
 
 export type Pair = {
-  /** 0 alike, 1 a step apart, 2 opposites. Bigger differences go with more conflict over money. */
-  spendingApart: 0 | 1 | 2
-  planningDiffers: boolean
+  table: keyof typeof TABLES
+  planners: keyof typeof PLANNERS
   /** What both would be happy to juggle: the smaller answer. */
   cards: Simplicity
 }
 
 /** The same whichever partner comes first. */
 export function comparePartners(a: Result, b: Result): Pair {
-  const [traitsA, traitsB] = [traitsOf(a.class), traitsOf(b.class)]
-  const step = { hard: 0, between: 1, easy: 2 }
+  const ahead = [a, b].filter(({ planning }) => planning === 'ahead').length
   return {
-    spendingApart: Math.abs(step[traitsA.spending] - step[traitsB.spending]) as Pair['spendingApart'],
-    planningDiffers: traitsA.planning !== traitsB.planning,
+    table: tableFor(a.spending, b.spending),
+    planners: ahead === 2 ? 'both' : ahead === 1 ? 'one' : 'neither',
     cards: SIMPLICITY[a.cards].maxCards <= SIMPLICITY[b.cards].maxCards ? a.cards : b.cards,
   }
+}
+
+function tableFor(a: Spending, b: Spending): keyof typeof TABLES {
+  // Anyone in between is at most a step from their partner.
+  if (a === 'between' || b === 'between') return 'windowSeat'
+  if (a !== b) return 'saltAndHoney'
+  return a === 'hard' ? 'quietCorner' : 'longTable'
 }
 
 /** A missing or impossible answer must never quietly become a class. */

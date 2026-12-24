@@ -54,14 +54,23 @@ because their wording can't change ([model.md](model.md)).
 
 ## Characters
 
-- Class names are common fantasy words: Paladin, Monk, Wizard, Bard, Rogue, Barbarian. Each has a tavern title, such as
-  "Keeper of the Purse".
+The writing is in [`src/domain/characters.ts`](../src/domain/characters.ts). Class names are common fantasy words, and each
+has a tavern title. The emblem is the one object they'd leave on the table (not drawn yet).
+
+| Class | Title | Emblem |
+|---|---|---|
+| Paladin | Keeper of the Purse | A drawstring purse |
+| Monk | Traveler with One Bag | A wooden bowl |
+| Wizard | Reader of the Ledger | An open ledger |
+| Bard | Singer by Ear | A small lute |
+| Rogue | Planner of the Feast | A brass key |
+| Barbarian | Buyer of the First Round | A big mug |
+
 - Each is someone the keeper is glad to see. Give a strength, name the hard part kindly, and end warmly. None outranks another.
 - Describe only what the quiz measures: how spending feels, and how far ahead someone plans. Don't guess at income, debt or
   credit history.
-
-> **Paladin, Keeper of the Purse.** You know what's in the purse and what it's for. Spending it is the hard part, even on
-> good things. The table's safer with you at it. Just let someone buy you dessert.
+- A couple's result is a **table**: The Quiet Corner, The Window Seat, The Long Table, or Salt & Honey. Describe the two of
+  them together, and end with one thing to do.
 
 ## Color
 
@@ -96,7 +105,6 @@ tells nobody else. That needs `font-src 'self'` in `public/_headers`.
 
 - Rounded corners, thin clay borders, flat color. No paper textures, burnt edges, scrolls or gothic lettering.
 - Pictures show tavern things: a cup, a loaf, a key, a purse, a lit hearth. Simple shapes in the palette.
-- Each class will get an emblem, one object they'd leave on the table. Not designed yet.
 - The logo isn't designed yet. Start from a hearth arch with a coin in it, readable at 16px.
 
 ## Staying clear of Dungeons & Dragons

@@ -1,46 +1,78 @@
-/** The writing for characters and parties. See docs/brand.md for the voice. */
+/**
+ * The writing for characters and tables, in the keeper's voice: see docs/brand.md.
+ * Say only what the quiz measures (docs/model.md): how spending feels, and how far ahead someone plans.
+ */
 
-type Entry = { name: string; tagline: string; description: string }
-
-/** How someone likes to manage money. */
+/** Names and titles can change freely: people's results are saved as traits, never as a class. */
 export const CLASSES = {
-  wizard: {
-    name: 'Wizard',
-    tagline: 'The Spreadsheet Sorcerer',
-    description:
-      "You study every bonus category rotation, track annual fee break-even points, and have opinions about points-per-dollar. You want the mathematically optimal setup and you'll put in the work to run it.",
-  },
-  rogue: {
-    name: 'Rogue',
-    tagline: 'The Sign-Up Bonus Hunter',
-    description:
-      "You live for the churning game — new cards for the welcome bonus, sock-drawer the old ones, repeat. You're comfortable juggling many cards and keeping track of minimum spend deadlines.",
-  },
   paladin: {
     name: 'Paladin',
-    tagline: 'The Steady Hand',
+    title: 'Keeper of the Purse',
     description:
-      "You want a simple, reliable setup. One or two cards, clear rules, no surprises. You'll follow a strategy consistently — as long as it doesn't require a spreadsheet to remember.",
-  },
-  bard: {
-    name: 'Bard',
-    tagline: 'The Experience Chaser',
-    description:
-      'Points are a means to an end: trips, dinners, concerts, upgrades. You care less about optimal earn rates and more about what the rewards actually unlock. You want a strategy that feeds your lifestyle.',
-  },
-  barbarian: {
-    name: 'Barbarian',
-    tagline: 'The Big Swinger',
-    description:
-      "High spend, low patience. You want premium perks — lounge access, concierge, travel insurance — and you're willing to pay an annual fee for them. You don't want to think about which card to pull out.",
+      "You know what's in the purse and what it's for. Spending it is the hard part, even on good things. The table's safer with you at it. Just let someone buy you dessert.",
   },
   monk: {
     name: 'Monk',
-    tagline: 'The Minimalist',
+    title: 'Traveler with One Bag',
     description:
-      "You're skeptical of credit cards in general. You prefer cash or debit, keep utilization near zero, and only carry a card for the fraud protection. Any strategy needs to be dead simple or you'll opt out.",
+      "Parting with a coin takes you a while, and you don't much care for plans about it either. You're easy company and hard to hurry. When something's worth having, say so out loud. We'd like to see you get it.",
   },
-} satisfies Record<string, Entry>
+  wizard: {
+    name: 'Wizard',
+    title: 'Reader of the Ledger',
+    description:
+      'You like to know what next month holds before it arrives. Spending rarely troubles you either way, so the plan gets to do its job. Leave a little room in it for the night nobody planned.',
+  },
+  bard: {
+    name: 'Bard',
+    title: 'Singer by Ear',
+    description:
+      "You take money as it comes, without much fuss about spending it or keeping it. When the evening changes, you change with it. Ask now and then what next month looks like. It's easier to improvise when you know the tune.",
+  },
+  rogue: {
+    name: 'Rogue',
+    title: 'Planner of the Feast',
+    description:
+      "Spending comes easily to you, and you've usually given it some thought first. You know what you want and when you'll want it. Now and then the coin is out the door before the plan is. Happens to some of my favorite regulars.",
+  },
+  barbarian: {
+    name: 'Barbarian',
+    title: 'Buyer of the First Round',
+    description:
+      "When you want something, you don't hang about, and you'd rather live the evening than plan it. The room is warmer for it. Ask me for the total before the last round. No lecture, just the number.",
+  },
+} as const
+
+/** What two people make together. Neither partner is ever the problem. */
+export const TABLES = {
+  quietCorner: {
+    name: 'The Quiet Corner',
+    description:
+      'Spending is hard for both of you, so the good things can wait longer than they need to. Pick one you both want, agree the price, and call it decided.',
+  },
+  windowSeat: {
+    name: 'The Window Seat',
+    description:
+      "You feel much the same about spending, or close to it. That makes the small choices easy. Check in on the big ones anyway, since it's easy to assume you agree.",
+  },
+  longTable: {
+    name: 'The Long Table',
+    description:
+      "Spending comes easily to you both, and nobody's reaching for the brakes. Agree on an amount that sends you to talk to each other first. Then enjoy the rest.",
+  },
+  saltAndHoney: {
+    name: 'Salt & Honey',
+    description:
+      'One of you feels every coin leave, and the other hardly notices. Plenty of couples are built this way. Agree together what counts as a big purchase, and talk before those.',
+  },
+} as const
+
+/** Read after the table. Keeps both people in the picture, whoever does the planning. */
+export const PLANNERS = {
+  both: 'You both plan ahead. Compare plans once in a while, in case you have two.',
+  one: 'One of you plans ahead. Go over the plan together each month, so you both know where things stand.',
+  neither: 'Neither of you plans far ahead. Ten minutes together once a month will do. Pick a day.',
+} as const
 
 /** Financial circumstances. Private: never publish these outside the party. */
 export const ORIGINS = {
@@ -62,29 +94,4 @@ export const ORIGINS = {
     description:
       "You travel abroad regularly or make purchases in foreign currencies. No-foreign-transaction-fee cards aren't optional for you — they're a baseline requirement. Airline and hotel status matter.",
   },
-} satisfies Record<string, Entry>
-
-/** How two people split the work, and so how many cards a loadout may use. */
-export const COMPOSITIONS = {
-  standard: {
-    name: 'The Standard',
-    tagline: 'One optimizes, one executes',
-    description:
-      "The most common setup. One partner actively manages the strategy (picks the cards, tracks the bonuses) while the other follows a simple playbook. The optimizer gets complexity; the executor gets clarity. Recommendations scale to each person's role.",
-    maxCards: 4,
-  },
-  rivalry: {
-    name: 'The Rivalry',
-    tagline: 'Both partners optimize',
-    description:
-      'Two engaged optimizers who both want to be involved. The system gives you a more complex, higher-ceiling strategy with complementary card setups. More cards, more categories covered, more rewards — but both of you need to stay on top of it.',
-    maxCards: Infinity,
-  },
-  dualAvoider: {
-    name: 'The Dual Avoider',
-    tagline: 'Keep it simple for everyone',
-    description:
-      'Neither partner wants to think hard about this. The system prescribes the simplest possible setup that still meaningfully beats a single catch-all card. Maximum reward for minimum effort and cognitive load.',
-    maxCards: 2,
-  },
-} satisfies Record<string, Entry & { maxCards: number }>
+} as const

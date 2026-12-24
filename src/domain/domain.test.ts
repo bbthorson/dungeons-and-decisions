@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { COMPOSITIONS } from './characters'
 import { buildLoadout } from './loadout'
 import { formatRate, parseRate } from './rates'
-import { toSimplicity } from './simplicity'
+import { SIMPLICITY, toSimplicity } from './simplicity'
 
 const everyday = { name: 'Everyday', baseRate: 200 }
 const foodie = { name: 'Foodie', baseRate: 100, categoryRates: { dining: 400, groceries: 400 } }
@@ -13,7 +12,7 @@ const plan = (maxCards: number) =>
 
 describe('buildLoadout', () => {
   it('picks the best card for each category', () => {
-    expect(plan(COMPOSITIONS.rivalry.maxCards)).toMatchObject({
+    expect(plan(SIMPLICITY.everyEdge.maxCards)).toMatchObject({
       dining: 'Foodie',
       groceries: 'Foodie',
       travel: 'Flyer',
@@ -23,7 +22,7 @@ describe('buildLoadout', () => {
   })
 
   it('drops the least useful card for couples who want it simple', () => {
-    expect(plan(COMPOSITIONS.dualAvoider.maxCards)).toMatchObject({ dining: 'Foodie', travel: 'Everyday' })
+    expect(plan(SIMPLICITY.simple.maxCards)).toMatchObject({ dining: 'Foodie', travel: 'Everyday' })
   })
 
   it('has nothing to say without cards', () => {

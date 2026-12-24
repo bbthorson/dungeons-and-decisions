@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { CLASSES } from './characters'
 import {
   type Answers,
-  type ClassKey,
+  classOf,
   comparePartners,
+  type Planning,
   planningScore,
+  type Result,
+  type Spending,
   spendingScore,
   toPlanning,
   toResult,
   toSpending,
-  traitsOf,
 } from './model'
+import type { Simplicity } from './simplicity'
 
 /** Every answer in the middle, or as near as the scale allows. */
 const middling: Answers = {
@@ -61,29 +63,42 @@ describe('scores', () => {
 
 describe('classes', () => {
   it('gives each mix of spending and planning its own class', () => {
-    const classOf = (spending: object, n: number) => toResult({ ...middling, ...spending, ...planning(n) }).class
-    expect([classOf(spendsHard, 6), classOf(spendsHard, 1)]).toEqual(['paladin', 'monk'])
-    expect([classOf({}, 6), classOf({}, 1)]).toEqual(['wizard', 'bard'])
-    expect([classOf(spendsEasily, 6), classOf(spendsEasily, 1)]).toEqual(['rogue', 'barbarian'])
+    const from = (spending: object, n: number) => classOf(toResult({ ...middling, ...spending, ...planning(n) }))
+    expect([from(spendsHard, 6), from(spendsHard, 1)]).toEqual(['paladin', 'monk'])
+    expect([from({}, 6), from({}, 1)]).toEqual(['wizard', 'bard'])
+    expect([from(spendsEasily, 6), from(spendsEasily, 1)]).toEqual(['rogue', 'barbarian'])
   })
 
-  it('can place every class we have written', () => {
-    const places = (Object.keys(CLASSES) as ClassKey[]).map((key) => JSON.stringify(traitsOf(key)))
-    expect(new Set(places).size).toBe(6)
-  })
-
-  it('shares only the class and the card choice', () => {
-    expect(toResult(middling)).toEqual({ class: 'wizard', cards: 'balanced' })
+  it('shares only traits and the card choice', () => {
+    expect(toResult(middling)).toEqual({ spending: 'between', planning: 'ahead', cards: 'balanced' })
   })
 })
 
 describe('comparePartners', () => {
-  it('is the same from both sides, and keeps the smaller card choice', () => {
-    const monk = { class: 'monk', cards: 'everyEdge' } as const
-    const rogue = { class: 'rogue', cards: 'simple' } as const
-    const pair = { spendingApart: 2, planningDiffers: true, cards: 'simple' }
-    expect(comparePartners(monk, rogue)).toEqual(pair)
-    expect(comparePartners(rogue, monk)).toEqual(pair)
-    expect(comparePartners(monk, monk)).toEqual({ spendingApart: 0, planningDiffers: false, cards: 'everyEdge' })
+  const person = (spending: Spending, planning: Planning = 'ahead', cards: Simplicity = 'balanced'): Result => ({
+    spending,
+    planning,
+    cards,
+  })
+
+  it.each([
+    ['hard', 'hard', 'quietCorner'],
+    ['hard', 'between', 'windowSeat'],
+    ['between', 'between', 'windowSeat'],
+    ['between', 'easy', 'windowSeat'],
+    ['easy', 'easy', 'longTable'],
+    ['hard', 'easy', 'saltAndHoney'],
+  ] as const)('seats %s and %s at %s, from either side', (a, b, table) => {
+    expect(comparePartners(person(a), person(b)).table).toBe(table)
+    expect(comparePartners(person(b), person(a)).table).toBe(table)
+  })
+
+  it('counts the planners and keeps the smaller card choice', () => {
+    const planner = person('hard', 'ahead', 'everyEdge')
+    const improviser = person('hard', 'byEar', 'simple')
+    expect(comparePartners(planner, planner)).toMatchObject({ planners: 'both', cards: 'everyEdge' })
+    expect(comparePartners(planner, improviser)).toMatchObject({ planners: 'one', cards: 'simple' })
+    expect(comparePartners(improviser, planner)).toMatchObject({ planners: 'one', cards: 'simple' })
+    expect(comparePartners(improviser, improviser)).toMatchObject({ planners: 'neither', cards: 'simple' })
   })
 })
