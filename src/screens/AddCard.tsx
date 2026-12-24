@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { type PartyClient, addCard } from '../atproto/party'
 import { CATEGORIES, CATEGORY_KEYS, type Category, parseRate } from '../domain/rates'
-import { Button, ErrorNote, Field, Panel, useAction } from '../ui'
+import { Button, ErrorNote, Field, useAction } from '../ui'
 
 const BLANK = { name: '', issuer: '', baseRate: '1' }
 
@@ -28,64 +28,62 @@ export function AddCard({ space, onAdded }: { space: PartyClient; onAdded: () =>
   }
 
   return (
-    <Panel title="Add a card">
-      <form
-        className="space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void run(save)
-        }}
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Card name"
-            placeholder="Sapphire Preferred"
-            hint="Just the name. Never the card number."
-            autoComplete="off"
-            required
-            pattern=".*\S.*"
-            maxLength={80}
-            value={card.name}
-            onChange={(event) => setCard({ ...card, name: event.target.value })}
-          />
-          <Field
-            label="Issuer"
-            placeholder="Chase"
-            autoComplete="off"
-            required
-            pattern=".*\S.*"
-            maxLength={80}
-            value={card.issuer}
-            onChange={(event) => setCard({ ...card, issuer: event.target.value })}
-          />
-        </div>
+    <form
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void run(save)
+      }}
+    >
+      <div className="grid gap-4">
         <Field
-          label="Everyday rate"
-          hint="Points or percent back per dollar."
-          inputMode="decimal"
+          label="Card name"
+          placeholder="Sapphire Preferred"
+          hint="Just the name. Never the card number."
+          autoComplete="off"
           required
-          value={card.baseRate}
-          onChange={(event) => setCard({ ...card, baseRate: event.target.value })}
+          pattern=".*\S.*"
+          maxLength={80}
+          value={card.name}
+          onChange={(event) => setCard({ ...card, name: event.target.value })}
         />
-        <details>
-          <summary className="cursor-pointer font-bold">Bonus categories</summary>
-          <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {CATEGORY_KEYS.map((key) => (
-              <Field
-                key={key}
-                label={CATEGORIES[key]}
-                inputMode="decimal"
-                value={rates[key] ?? ''}
-                onChange={(event) => setRates({ ...rates, [key]: event.target.value })}
-              />
-            ))}
-          </div>
-        </details>
-        <ErrorNote error={error} />
-        <Button type="submit" disabled={busy}>
-          {busy ? 'Adding…' : 'Add card'}
-        </Button>
-      </form>
-    </Panel>
+        <Field
+          label="Issuer"
+          placeholder="Chase"
+          autoComplete="off"
+          required
+          pattern=".*\S.*"
+          maxLength={80}
+          value={card.issuer}
+          onChange={(event) => setCard({ ...card, issuer: event.target.value })}
+        />
+      </div>
+      <Field
+        label="Everyday rate"
+        hint="Points or percent back per dollar."
+        inputMode="decimal"
+        required
+        value={card.baseRate}
+        onChange={(event) => setCard({ ...card, baseRate: event.target.value })}
+      />
+      <details>
+        <summary className="cursor-pointer font-bold">Bonus categories</summary>
+        <div className="mt-3 grid grid-cols-2 gap-4">
+          {CATEGORY_KEYS.map((key) => (
+            <Field
+              key={key}
+              label={CATEGORIES[key]}
+              inputMode="decimal"
+              value={rates[key] ?? ''}
+              onChange={(event) => setRates({ ...rates, [key]: event.target.value })}
+            />
+          ))}
+        </div>
+      </details>
+      <ErrorNote error={error} />
+      <Button type="submit" disabled={busy}>
+        {busy ? 'Adding…' : 'Add card'}
+      </Button>
+    </form>
   )
 }

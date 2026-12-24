@@ -9,8 +9,9 @@ It's a static web app with no backend. Each partner's data lives in their own
 
 **So far:** sign in, start a table, invite a partner by handle, see each other's cards, and
 get a loadout: which card to use where. A short quiz gives each person a character, and the couple a table.
+It's laid out as a folded tavern menu.
 
-**Next:** points and goals, then opt-in
+**Next:** savings goals and points, then opt-in
 publishing to [rpg.actor](https://rpg.actor).
 
 ## Run it

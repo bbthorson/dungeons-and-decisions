@@ -19,7 +19,9 @@ way unless a feature truly can't work without a server (reminders, for example).
 - `src/atproto`: sign-in (`auth.ts`), permissions (`client-metadata.ts`), and reading and writing a party (`party.ts`).
   Screens call these and never the SDK.
 - `src/domain`: pure logic and writing, no network or React.
-- `src/screens`, `src/ui.tsx`: the interface.
+- `src/Menu.tsx`: the layout, a trifold menu with six faces. The folding is in `src/index.css`. See "The menu" in `docs/brand.md`
+  before adding a screen.
+- `src/screens`, `src/ui.tsx`: what's on the faces. The privacy page (`Back.tsx`) must stay true when data or services change.
 
 ## How a party works
 

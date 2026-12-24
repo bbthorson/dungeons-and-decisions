@@ -2,7 +2,7 @@ import type { SpaceRefString } from '@atproto/syntax'
 import { useState } from 'react'
 import { signIn } from '../atproto/auth'
 import { inviteLink } from '../atproto/invite'
-import { Button, ErrorNote, Field, Panel, useAction } from '../ui'
+import { Button, ErrorNote, Field, useAction } from '../ui'
 
 export function SignIn({ invite }: { invite: SpaceRefString | null }) {
   const [handle, setHandle] = useState('')
@@ -10,12 +10,17 @@ export function SignIn({ invite }: { invite: SpaceRefString | null }) {
   const returnTo = invite ? new URL(inviteLink(location.origin, invite)).search : ''
 
   return (
-    <Panel title={invite ? "There's a seat saved for you" : 'Come in, you two'}>
-      <p>
-        {invite
-          ? 'Sign in with the account they invited to join their table.'
-          : 'Pool your cards and points, and always know which one to use.'}
-      </p>
+    <div className="space-y-5">
+      {invite ? (
+        <div className="space-y-2 text-center">
+          <h2 className="text-2xl">There's a seat saved for you</h2>
+          <p>Sign in with the account they invited to join their table.</p>
+        </div>
+      ) : (
+        <p className="text-center text-balance">
+          Which card to use tonight, and what you're each like with money. Come in, you two.
+        </p>
+      )}
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -34,14 +39,16 @@ export function SignIn({ invite }: { invite: SpaceRefString | null }) {
           onChange={(event) => setHandle(event.target.value)}
         />
         <ErrorNote error={error} />
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" onCover disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
-      <p className="text-smoke text-sm">
-        What you add stays in your own account, shared only with your partner. It's private, but not
-        encrypted: never enter card or account numbers.
+      <p className="text-center text-sm">
+        What you add stays in your own account, shared only with your partner.{' '}
+        <a href="#back" className="hover:text-candle font-bold underline underline-offset-4">
+          What happens to my data?
+        </a>
       </p>
-    </Panel>
+    </div>
   )
 }

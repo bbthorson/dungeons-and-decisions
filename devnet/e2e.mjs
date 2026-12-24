@@ -11,8 +11,11 @@ if (shots) mkdirSync(shots, { recursive: true })
 
 const browser = await chromium.launch()
 
-async function person(name) {
-  const context = await browser.newContext({ viewport: { width: 420, height: 900 } })
+const PHONE = { width: 420, height: 900 }
+const DESKTOP = { width: 1360, height: 1400 }
+
+async function person(name, viewport = PHONE) {
+  const context = await browser.newContext({ viewport })
   context.setDefaultTimeout(15_000)
   const page = await context.newPage()
   page.on('pageerror', (error) => console.error(`[${name}]`, error.message))
@@ -37,6 +40,7 @@ async function enterName(page, name) {
 }
 
 async function addCard(page, { name, issuer, everyday, dining }) {
+  if (!(await page.getByLabel('Card name').isVisible())) await page.getByText('Add a card', { exact: true }).click()
   await page.getByLabel('Card name').fill(name)
   await page.getByLabel('Issuer').fill(issuer)
   await page.getByLabel('Everyday rate').fill(everyday)
@@ -50,8 +54,9 @@ async function addCard(page, { name, issuer, everyday, dining }) {
 
 /** Each question's choice, by its place on screen. `reveals` are the headings after each part. */
 async function takeQuiz(page, { start = 'Take the quiz', spending, planning, cards, reveals }) {
-  const pick = async (place) => page.getByRole('group').getByRole('button').nth(place - 1).click()
+  const pick = async (place) => page.locator('fieldset').getByRole('button').nth(place - 1).click()
   const at = (number) => page.getByText(`Question ${number} of 8`).waitFor()
+  if (start !== 'Take the quiz') await page.getByText('Read it again').click()
   await page.getByRole('button', { name: start }).click()
   for (const [index, place] of spending.entries()) {
     await at(index + 1)
@@ -86,7 +91,9 @@ const seesCard = (page, name) => page.getByRole('heading', { name, exact: true }
 const picks = (page, row) => page.getByRole('row', { name: row }).waitFor()
 const checkForUpdates = (page) => page.getByRole('button', { name: 'Check for updates' }).click()
 async function shoot(page, name) {
-  if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true })
+  // Resizing to fit the full page would set off the menu's folding.
+  const fullPage = page.viewportSize().width < 1280
+  if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage })
 }
 async function step(name, run) {
   const start = Date.now()
@@ -102,9 +109,17 @@ try {
   await step('Alice signs in, starts a table and adds a card', async () => {
     await alice.goto(APP)
     await shoot(alice, 'sign-in')
+    // Anyone can read the back before signing in, and Back turns it over again.
+    await alice.getByRole('link', { name: 'What happens to my data?' }).click()
+    await alice.getByRole('heading', { name: 'Privacy' }).waitFor()
+    await shoot(alice, 'back')
+    await alice.goBack()
     await signIn(alice, 'alice.test')
     await alice.getByRole('button', { name: 'Start a table' }).click()
     await enterName(alice, 'Alice')
+    await shoot(alice, 'new-table')
+    await alice.getByRole('button', { name: 'Add your first card' }).click()
+    assert(await alice.getByLabel('Card name').evaluate((field) => field === document.activeElement))
     await addCard(alice, { name: 'Gold', issuer: 'Amex', everyday: '1', dining: '4' })
   })
 
@@ -169,7 +184,7 @@ try {
 
   await step('Bob takes it, and both see the same table', async () => {
     await takeQuiz(bob, { spending: [3, 1, 3, 1], planning: [4, 1, 4], cards: 1, reveals: ['The purse opens easily', 'Barbarian', 'Salt & Honey'] })
-    await bob.getByRole('heading', { name: 'What I told Alice' }).waitFor()
+    await bob.getByText('What I told Alice').waitFor()
     await checkForUpdates(alice)
     for (const page of [alice, bob]) {
       await page.getByRole('heading', { name: 'Paladin' }).waitFor()
@@ -178,13 +193,18 @@ try {
       // The smaller of the two card answers.
       assert(await page.getByLabel('Keep it simple').isChecked())
     }
-    await shoot(alice, 'characters')
-    await takeQuiz(bob, { start: 'Take it again', spending: [1, 3, 1, 3], planning: [4, 1, 4], cards: 2, reveals: ['You feel every coin', 'Monk', 'The Quiet Corner'] })
+    await alice.getByText('Bob took the quiz and sat down as a Barbarian').waitFor()
+    for (const tab of ['You', 'Table', 'Lately']) {
+      await alice.getByRole('button', { name: tab, exact: true }).click()
+      await alice.waitForFunction((name) => document.querySelector('[aria-current=true]')?.textContent === name, tab)
+      await shoot(alice, `panel-${tab.toLowerCase()}`)
+    }
+    await takeQuiz(bob, { start: 'Take the quiz again', spending: [1, 3, 1, 3], planning: [4, 1, 4], cards: 2, reveals: ['You feel every coin', 'Monk', 'The Quiet Corner'] })
     await bob.getByRole('heading', { name: 'The Quiet Corner' }).waitFor()
   })
 
   await step('Someone who signed in before the quiz existed approves the app again', async () => {
-    const page = await person('alice, earlier')
+    const page = await person('alice, earlier', DESKTOP)
     const metadata = '**/src/atproto/client-metadata.ts*'
     await page.route(metadata, async (route) => {
       const response = await route.fetch()
@@ -213,6 +233,24 @@ try {
     await page.waitForURL(`${APP}**`)
     await seesCard(page, 'Gold')
     await page.getByRole('heading', { name: 'Paladin' }).waitFor()
+    // On a wide screen the whole inside shows at once.
+    await page.waitForTimeout(500)
+    await shoot(page, 'desktop-unfolding')
+    await page.waitForTimeout(1200)
+    for (const name of ['Alice', 'The Quiet Corner', 'Lately']) {
+      const { x, width } = await page.getByRole('heading', { name, exact: true }).boundingBox()
+      assert(x >= 0 && x + width <= DESKTOP.width, `${name} is off the screen`)
+    }
+    await shoot(page, 'desktop-open')
+    await page.getByRole('link', { name: 'Turn it over' }).click()
+    await page.waitForTimeout(1200)
+    await shoot(page, 'desktop-back')
+    await page.getByRole('link', { name: 'Turn it back' }).click()
+    await page.getByText('Read it again').click()
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await page.getByLabel('Bluesky or Atmosphere handle').waitFor()
+    await page.waitForTimeout(1200)
+    await shoot(page, 'desktop-cover')
     await page.context().close()
   })
 

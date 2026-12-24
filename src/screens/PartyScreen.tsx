@@ -1,5 +1,5 @@
 import type { SpaceRefString } from '@atproto/syntax'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import type { User } from '../atproto/auth'
 import { inviteLink, partyOwner } from '../atproto/invite'
 import {
@@ -14,20 +14,30 @@ import {
   saveResult,
   setDisplayName,
 } from '../atproto/party'
-import { comparePartners } from '../domain/model'
+import { type Result, comparePartners } from '../domain/model'
 import { nameOf } from '../domain/names'
 import { CATEGORIES, CATEGORY_KEYS, formatRate } from '../domain/rates'
-import { Button, ErrorNote, Field, Panel, lostAccess, useAction } from '../ui'
+import { Menu, goTo } from '../Menu'
+import { Button, Details, ErrorNote, Field, Panel, lostAccess, useAction } from '../ui'
 import { AddCard } from './AddCard'
-import { Characters } from './Characters'
+import { Character, CharacterDetails, QuizInvitation, TableAdvice, tableOf } from './Characters'
+import { Lately } from './Lately'
 import { Loadout } from './Loadout'
 import { Quiz } from './Quiz'
 
 type View = { partners: Partner[]; invited: User['did'][] }
 
-type Props = { user: User; uri: SpaceRefString; onLeave: () => void }
+type Props = {
+  user: User
+  uri: SpaceRefString
+  /** Play the unfolding when the table is ready. */
+  unfold: boolean
+  onLeave: () => void
+  /** Ends the menu's left page. */
+  signOut: ReactNode
+}
 
-export function PartyScreen({ user, uri, onLeave }: Props) {
+export function PartyScreen({ user, uri, unfold, onLeave, signOut }: Props) {
   const space = useMemo(() => openParty(user, uri), [user, uri])
   const isOwner = partyOwner(uri) === user.did
   const [view, setView] = useState<View | null>(null)
@@ -59,58 +69,155 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   }, [refresh])
 
   if (!view) {
-    if (!error) return <p>Setting your table…</p>
     return (
-      <>
-        <ErrorNote error={error} />
-        <Button onClick={refresh}>Try again</Button>
-        <p>
-          <Button quiet onClick={onLeave}>
-            Choose another table
-          </Button>
-        </p>
-      </>
+      <Menu
+        unfold={unfold}
+        cover={
+          error ? (
+            <>
+              <ErrorNote error={error} />
+              <Button onCover disabled={busy} onClick={refresh}>
+                Try again
+              </Button>
+              <Button quiet onCover onClick={onLeave}>
+                Choose another table
+              </Button>
+            </>
+          ) : (
+            <p className="text-center">Setting your table…</p>
+          )
+        }
+      />
     )
   }
 
   const me = view.partners.find(({ did }) => did === user.did)
-  if (me && !me.error && !me.displayName) return <NameYourself space={space} onDone={refresh} />
+  if (me && !me.error && !me.displayName) {
+    return <Menu unfold={unfold} cover={<NameYourself space={space} onDone={refresh} />} />
+  }
   const partners = view.partners.filter(({ did }) => did !== user.did)
   // A table seats two.
   const partner = partners[0]
-
-  if (quizzing) {
-    return (
-      <Quiz
-        partner={partner}
-        onSave={async (result) => {
-          await saveResult(space, result)
-          await refresh()
-        }}
-        onClose={() => setQuizzing(false)}
-      />
-    )
+  const results: [Result, Result] | null = me?.result && partner?.result ? [me.result, partner.result] : null
+  const startQuiz = () => {
+    setQuizzing(true)
+    goTo('table')
   }
 
-  return (
+  const you = (
     <>
+      <h2 className="text-center text-3xl break-words">{me?.displayName ?? 'You'}</h2>
+      {me?.result && (
+        <div className="menu-part space-y-4">
+          <Character traits={me.result} size={112} />
+          <CharacterDetails label="Read it again" traits={me.result}>
+            <Button quiet disabled={quizzing} onClick={startQuiz}>
+              Take the quiz again
+            </Button>
+          </CharacterDetails>
+        </div>
+      )}
+      {me && (
+        <Panel title="Your cards" id="your-cards">
+          <CardList partner={me} space={space} onChange={refresh} />
+          {/* Open until there's a first card. */}
+          <Details label="Add a card" open={me.cards.length === 0}>
+            <AddCard space={space} onAdded={refresh} />
+          </Details>
+        </Panel>
+      )}
+      {partners.map((partner) => (
+        <Panel key={partner.did} title={nameOf(partner)}>
+          {me?.result && partner.result && (
+            <>
+              <Character traits={partner.result} size={72} />
+              <CharacterDetails label={`What I told ${nameOf(partner)}`} traits={partner.result} />
+            </>
+          )}
+          <CardList partner={partner} />
+        </Panel>
+      ))}
+      {isOwner && <Invites user={user} uri={uri} view={view} onChange={refresh} />}
+      <div className="menu-part">{signOut}</div>
+    </>
+  )
+
+  const table = quizzing ? (
+    <Quiz
+      partner={partner}
+      onSave={async (result) => {
+        await saveResult(space, result)
+        await refresh()
+      }}
+      onClose={() => {
+        setQuizzing(false)
+        goTo('table')
+      }}
+    />
+  ) : (
+    <>
+      <h2 className="text-center text-3xl">{results ? tableOf(results).name : 'Your table'}</h2>
       <ErrorNote error={error} />
       <Loadout
         partners={view.partners}
         me={user.did}
-        suggested={me?.result && partner?.result ? comparePartners(me.result, partner.result).cards : null}
+        suggested={results && comparePartners(...results).cards}
       />
-      {me && !me.error && <Characters me={me} partner={partner} onQuiz={() => setQuizzing(true)} />}
-      {me && <Cards partner={me} title="Your cards" space={space} onChange={refresh} />}
-      {me && <AddCard space={space} onAdded={refresh} />}
-      {partners.map((partner) => (
-        <Cards key={partner.did} partner={partner} title={`${nameOf(partner)}'s cards`} />
-      ))}
-      {isOwner && <Invites user={user} uri={uri} view={view} onChange={refresh} />}
+      {me && !me.error && (
+        <>
+          <NextSteps
+            noCards={me.cards.length === 0}
+            invite={!isOwner || partner ? null : view.invited.length > 0 ? 'sent' : 'needed'}
+          />
+          {!me.result && <QuizInvitation partner={partner} onQuiz={startQuiz} />}
+        </>
+      )}
+      {results && (
+        <Panel title="From the keeper">
+          <TableAdvice results={results} />
+        </Panel>
+      )}
+      {/* Their quiz may be saved but unreadable just now, so don't say it isn't there. */}
+      {me?.result && partner && !partner.error && !partner.result && (
+        <p className="menu-part">You'll see your table once {nameOf(partner)} has taken the quiz too.</p>
+      )}
+    </>
+  )
+
+  const lately = (
+    <>
+      <Lately partners={view.partners} me={user.did} owner={partyOwner(uri)} showClasses={Boolean(me?.result)} />
       <Button quiet disabled={busy} onClick={refresh}>
         {busy ? 'Checking…' : 'Check for updates'}
       </Button>
     </>
+  )
+
+  return <Menu unfold={unfold} inside={{ you, table, lately }} />
+}
+
+/** What's left to set up. It's done on the "you" page, which a phone doesn't show first. */
+function NextSteps({ noCards, invite }: { noCards: boolean; invite: 'needed' | 'sent' | null }) {
+  if (!noCards && !invite) return null
+  return (
+    <Panel title="Next">
+      {noCards && (
+        <p>
+          Add the cards you carry, and I'll tell you which to use where.{' '}
+          <Button quiet onClick={() => goTo('you', 'your-cards')}>
+            Add your first card
+          </Button>
+        </p>
+      )}
+      {invite && (
+        <p>
+          {invite === 'needed' ? 'This table seats two.' : "Your partner hasn't joined yet."}{' '}
+          <Button quiet onClick={() => goTo('you', 'invite')}>
+            {invite === 'needed' ? 'Ask your partner to join' : 'Get their link'}
+          </Button>
+        </p>
+      )}
+    </Panel>
   )
 }
 
@@ -148,18 +255,18 @@ function NameYourself({ space, onDone }: { space: PartyClient; onDone: () => Pro
 }
 
 /** Pass `space` for the person's own cards: nobody can remove their partner's. */
-function Cards(props: { partner: Partner; title: string; space?: PartyClient; onChange?: () => Promise<unknown> }) {
-  const { partner, title, space, onChange } = props
+function CardList(props: { partner: Partner; space?: PartyClient; onChange?: () => Promise<unknown> }) {
+  const { partner, space, onChange } = props
   const { busy, error, run } = useAction()
   return (
-    <Panel title={title}>
+    <>
       <ErrorNote error={partner.error ?? error} />
       {!partner.error && partner.cards.length === 0 && <p className="text-smoke">No cards yet.</p>}
       <ul className="divide-clay/40 divide-y">
         {partner.cards.map((card) => (
           <li key={card.rkey} className="flex items-start justify-between gap-4 py-3">
             <div className="min-w-0 break-words">
-              <h3 className="text-lg">{card.name}</h3>
+              <h4 className="text-lg">{card.name}</h4>
               <p className="text-smoke text-sm">
                 {[
                   card.issuer,
@@ -189,7 +296,7 @@ function Cards(props: { partner: Partner; title: string; space?: PartyClient; on
           </li>
         ))}
       </ul>
-    </Panel>
+    </>
   )
 }
 
@@ -203,7 +310,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
 
   if (!partner) {
     return (
-      <Panel title="Invite your partner">
+      <Panel title="Invite your partner" id="invite">
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -236,7 +343,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
 
   const joined = view.partners.some(({ did }) => did === partner)
   return (
-    <Panel title={joined ? "You're both here" : 'Send them this link'}>
+    <Panel title={joined ? "You're both here" : 'Send them this link'} id="invite">
       {!joined && (
         <Field
           label="Invite link"

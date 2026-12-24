@@ -78,7 +78,7 @@ function MyParties({ user, choosing, onEnter }: Pick<Props, 'user' | 'choosing' 
   }, [user])
 
   if (loadError) return <ErrorNote error={loadError} />
-  if (!parties) return <p>Finding your table…</p>
+  if (!parties) return <p className="text-center">Finding your table…</p>
   // Each account can own one party.
   const ownsOne = parties.some((party) => partyOwner(party) === user.did)
   return (

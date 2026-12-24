@@ -54,16 +54,17 @@ Avoid "tightwad", "spendthrift", "cheap", "splurge" and "bad habit".
 ## Characters
 
 The writing is in [`src/domain/characters.ts`](../src/domain/characters.ts). Class names are common fantasy words, and each
-has a tavern title. The emblem is the one object they'd leave on the table (not drawn yet).
+has a tavern title. The emblem is the one object they'd leave on the table, drawn in [`src/emblems`](../src/emblems):
+flat shapes on a round mat in the character's own color.
 
-| Class | Title | Emblem |
-|---|---|---|
-| Paladin | Keeper of the Purse | A drawstring purse |
-| Monk | Traveler with One Bag | A wooden bowl |
-| Wizard | Reader of the Ledger | An open ledger |
-| Bard | Singer by Ear | A small lute |
-| Rogue | Planner of the Feast | A brass key |
-| Barbarian | Buyer of the First Round | A big mug |
+| Class | Title | Emblem | Mat |
+|---|---|---|---|
+| Paladin | Keeper of the Purse | A drawstring purse | Wine |
+| Monk | Traveler with One Bag | A wooden bowl | Sage |
+| Wizard | Reader of the Ledger | An open ledger | Dusk |
+| Bard | Singer by Ear | A small lute | Candle |
+| Rogue | Planner of the Feast | A brass key | Ink |
+| Barbarian | Buyer of the First Round | A big mug | Clay |
 
 - Each is someone the keeper is glad to see. Give a strength, name the hard part kindly, and end warmly. None outranks another.
 - Describe only what the quiz measures: how spending feels, and how far ahead someone plans. Don't guess at income, debt or
@@ -84,6 +85,8 @@ has a tavern title. The emblem is the one object they'd leave on the table (not 
 | Candle | `#f0b03f` | Behind the one thing to notice on a screen, with ink text. Never text |
 | Sage | `#46643a` | Good news |
 | Ember | `#a62b17` | Errors |
+| Dusk | `#3b5268` | Emblems only |
+| Amber | `#c98524` | Shading on candle, in emblems only |
 
 Ink, smoke, wine, sage and ember all pass WCAG AA (4.5:1) on both plaster and linen. Clay only reaches 3:1, enough for
 borders. Ember and wine are both red, so an error always says it's an error in words. Never rely on color alone.
@@ -99,6 +102,21 @@ There's no dark theme yet. When there is one, keep it wine-dark, not green: Bard
 
 Both are free under the Open Font License. Serve them from the app through `@fontsource`, not from Google, so opening the app
 tells nobody else. That needs `font-src 'self'` in `public/_headers`.
+
+## The menu
+
+The whole app is one trifold menu, and every new thing belongs on one of its six faces:
+
+| | Left | Middle | Right |
+|---|---|---|---|
+| **Inside** | You: character, cards, partner, sign out | Your table: which card, advice, and the quiz while you take it | Lately: what you've each done |
+| **Outside** | Ask the keeper (questions) | The small print (privacy, terms) | The cover |
+
+- **The cover is the front door.** Signing in, joining and choosing a table all happen there. It opens once there's a table.
+- **The middle comes first,** because on a phone only one page shows at a time. Put what someone needs in a shop there.
+- **It unfolds once, just after signing in.** Every other visit opens straight away, and never moves for people who ask
+  their device for less motion.
+- **The small print must stay true.** Check it whenever what we store, or who we contact, changes.
 
 ## Shape and pictures
 

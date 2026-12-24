@@ -1,26 +1,37 @@
 import { type ComponentProps, type ReactNode, useState } from 'react'
 
-export function Panel({ title, children }: { title: string; children: ReactNode }) {
+/** A titled part of a menu page. On the cover it's a card of its own (index.css). */
+export function Panel({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="border-clay/40 bg-linen space-y-4 rounded-xl border p-5">
-      <h2 className="text-2xl">{title}</h2>
+    <section id={id} className="menu-part space-y-4">
+      <h3 className="text-2xl">{title}</h3>
       {children}
     </section>
   )
 }
 
-export function Button({ quiet, ...props }: ComponentProps<'button'> & { quiet?: boolean }) {
+/** `onCover` is for the wine background, where wine wouldn't show. */
+export function Button({ quiet, onCover, ...props }: ComponentProps<'button'> & { quiet?: boolean; onCover?: boolean }) {
   const look = quiet
-    ? 'text-wine font-bold underline underline-offset-4 hover:text-ink'
-    : 'bg-wine text-linen hover:bg-ink px-4 py-2.5 font-bold'
+    ? `font-bold underline underline-offset-4 ${onCover ? 'text-linen hover:text-candle' : 'text-wine hover:text-ink'}`
+    : `px-4 py-2.5 font-bold ${onCover ? 'bg-candle text-ink hover:bg-linen' : 'bg-wine text-linen hover:bg-ink'}`
   return <button type="button" {...props} className={`cursor-pointer rounded-lg disabled:cursor-wait disabled:opacity-60 ${look}`} />
+}
+
+export function Details({ label, children, ...props }: ComponentProps<'details'> & { label: string }) {
+  return (
+    <details {...props}>
+      <summary className="text-wine hover:text-ink cursor-pointer font-bold">{label}</summary>
+      <div className="mt-3 space-y-4">{children}</div>
+    </details>
+  )
 }
 
 export function Field({ label, hint, ...props }: ComponentProps<'input'> & { label: string; hint?: string }) {
   return (
     <label className="block space-y-1">
       <span className="font-bold">{label}</span>
-      <input {...props} className="border-clay block w-full rounded-lg border-2 bg-white px-3 py-2" />
+      <input {...props} className="border-clay text-ink block w-full rounded-lg border-2 bg-white px-3 py-2" />
       {hint && <span className="text-smoke block text-sm">{hint}</span>}
     </label>
   )

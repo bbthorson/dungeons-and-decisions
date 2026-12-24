@@ -1,12 +1,13 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Partner } from '../atproto/party'
-import { REVEALS } from '../domain/characters'
+import { CLASSES, REVEALS } from '../domain/characters'
 import {
   type Answers,
   CARDS_QUESTION,
   PLANNING_QUESTIONS,
   type Result,
   SPENDING_QUESTIONS,
+  classOf,
   planningScore,
   spendingScore,
   toPlanning,
@@ -16,7 +17,7 @@ import {
 import { nameOf } from '../domain/names'
 import type { Simplicity } from '../domain/simplicity'
 import { Button, ErrorNote, Panel, useAction } from '../ui'
-import { Character, Table } from './Characters'
+import { Character, TableAdvice, tableOf } from './Characters'
 
 type Part = keyof typeof REVEALS
 
@@ -125,7 +126,7 @@ export function Quiz({ partner, onSave, onClose }: Props) {
   }
 
   return (
-    <div ref={top} tabIndex={-1} className="space-y-6 outline-none">
+    <div ref={top} tabIndex={-1} className="scroll-mt-4 space-y-5 outline-none">
       {content}
     </div>
   )
@@ -149,9 +150,11 @@ function Reveal({ part, answers, partner, children }: RevealProps) {
     return (
       <>
         <Heard {...REVEALS.planning[planning]} />
-        <Character title="Which makes you" traits={{ spending, planning }}>
+        <Panel title="Which makes you">
+          <Character traits={{ spending, planning }} size={176} />
+          <p>{CLASSES[classOf({ spending, planning })].description}</p>
           {children}
-        </Character>
+        </Panel>
       </>
     )
   }
@@ -160,7 +163,11 @@ function Reveal({ part, answers, partner, children }: RevealProps) {
     return (
       <>
         <Heard {...REVEALS.cards[mine.cards]} />
-        <Table results={[mine, partner.result]}>{children}</Table>
+        <Panel title="Your table">
+          <h4 className="text-3xl">{tableOf([mine, partner.result]).name}</h4>
+          <TableAdvice results={[mine, partner.result]} />
+          {children}
+        </Panel>
       </>
     )
   }
@@ -178,7 +185,7 @@ function Reveal({ part, answers, partner, children }: RevealProps) {
 function Heard({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return (
     <Panel title="What I heard">
-      <h3 className="text-3xl">{title}</h3>
+      <h4 className="text-3xl">{title}</h4>
       <p>{description}</p>
       {children}
     </Panel>

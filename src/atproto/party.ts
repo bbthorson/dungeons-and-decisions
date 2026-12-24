@@ -26,9 +26,11 @@ export type Partner = {
   handle: string | null
   /** Null until they've joined by naming themselves. */
   displayName: string | null
+  joinedAt: string | null
   cards: PartyCard[]
   /** Null until they've taken the quiz. */
   result: Result | null
+  resultAt: string | null
   /** Set when their account couldn't be read; the rest of the party still loads. */
   error: unknown
 }
@@ -67,22 +69,25 @@ export async function readParty(space: PartyClient): Promise<Partner[]> {
 }
 
 async function readPartner(space: PartyClient, did: DidString): Promise<Partner> {
-  const partner: Partner = { did, handle: null, displayName: null, cards: [], result: null, error: null }
+  const partner: Partner = { did, handle: null, displayName: null, joinedAt: null, cards: [], result: null, resultAt: null, error: null }
   const identity = resolveAccount(did).catch(() => null)
   // Our own records come from our own account. Naming ourselves as `repo` would
   // need a repo that doesn't exist until our first write.
   const options = did === space.did ? {} : { repo: did }
   try {
     for await (const record of space.listAll(member.$nsid, options)) {
-      if (record.valid) partner.displayName = record.value.displayName
+      if (!record.valid) continue
+      partner.displayName = record.value.displayName
+      partner.joinedAt = record.value.createdAt
     }
     for await (const record of space.listAll(card.$nsid, options)) {
       if (record.valid) partner.cards.push({ ...record.value, rkey: record.rkey })
     }
     for await (const record of space.listAll(character.$nsid, options)) {
       if (!record.valid) continue
-      const { spending, planning, cards } = record.value
+      const { spending, planning, cards, createdAt } = record.value
       partner.result = { spending, planning, cards }
+      partner.resultAt = createdAt
     }
   } catch (error) {
     partner.error = error

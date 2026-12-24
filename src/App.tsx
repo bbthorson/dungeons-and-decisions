@@ -2,6 +2,7 @@ import type { SpaceRefString } from '@atproto/syntax'
 import { useEffect, useState } from 'react'
 import { type User, signIn, signOut, startup } from './atproto/auth'
 import { inviteLink, parseInvite } from './atproto/invite'
+import { Menu } from './Menu'
 import { PartyScreen } from './screens/PartyScreen'
 import { SignIn } from './screens/SignIn'
 import { Start } from './screens/Start'
@@ -15,6 +16,8 @@ export function App() {
   const [space, setSpace] = useState<SpaceRefString | null>(null)
   // After leaving a party, show the list instead of reopening the only one.
   const [choosing, setChoosing] = useState(false)
+  // Unfold the menu for someone who's just signed in, not on every visit.
+  const [unfold, setUnfold] = useState(false)
   const signingOut = useAction()
 
   useEffect(() => {
@@ -23,6 +26,7 @@ export function App() {
       .then((result) => {
         if (!current || !result) return
         setUser(result.user)
+        setUnfold(result.returnTo !== null)
         // Signing in leaves the page, so the invite comes back with the session.
         if (result.returnTo) setInvite(parseInvite(result.returnTo))
       })
@@ -34,61 +38,74 @@ export function App() {
   }, [])
 
   function enter(chosen: SpaceRefString) {
-    history.replaceState(null, '', '/')
+    history.replaceState(null, '', `/${location.hash}`)
     setInvite(null)
     setSpace(chosen)
   }
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-4xl">Hearth &amp; Hoard</h1>
-        {user && (
-          <Button
-            quiet
-            disabled={signingOut.busy}
-            onClick={() =>
-              signingOut.run(async () => {
-                await signOut(user)
-                setUser(null)
-                setSpace(null)
-                setChoosing(false)
-              })
-            }
-          >
-            Sign out
-          </Button>
-        )}
-      </header>
-      <main className="space-y-6">
-        <ErrorNote error={startupError ?? signingOut.error} />
-        {!ready ? (
-          <p>Opening up…</p>
-        ) : !user ? (
-          <SignIn invite={invite} />
-        ) : !user.approved ? (
-          <ApproveAgain user={user} invite={invite} />
-        ) : space ? (
-          <PartyScreen
-            key={space}
-            user={user}
-            uri={space}
-            onLeave={() => {
-              setChoosing(true)
+  const signOutButton = (onCover: boolean) =>
+    user && (
+      <div className="space-y-3">
+        <ErrorNote error={signingOut.error} />
+        <Button
+          quiet
+          onCover={onCover}
+          disabled={signingOut.busy}
+          onClick={() =>
+            signingOut.run(async () => {
+              await signOut(user)
+              setUser(null)
               setSpace(null)
-            }}
-          />
-        ) : (
-          <Start
-            user={user}
-            invite={invite}
-            choosing={choosing}
-            onEnter={enter}
-            onDecline={() => setInvite(null)}
-          />
-        )}
-      </main>
-    </div>
+              setChoosing(false)
+            })
+          }
+        >
+          Sign out
+        </Button>
+      </div>
+    )
+
+  if (user?.approved && space) {
+    return (
+      <PartyScreen
+        key={space}
+        user={user}
+        uri={space}
+        unfold={unfold}
+        onLeave={() => {
+          setChoosing(true)
+          setSpace(null)
+        }}
+        signOut={signOutButton(false)}
+      />
+    )
+  }
+
+  // Everything before you sit down happens on the cover.
+  return (
+    <Menu
+      cover={
+        <>
+          <ErrorNote error={startupError} />
+          {!ready ? (
+            <p className="text-center">Opening up…</p>
+          ) : !user ? (
+            <SignIn invite={invite} />
+          ) : !user.approved ? (
+            <ApproveAgain user={user} invite={invite} />
+          ) : (
+            <Start
+              user={user}
+              invite={invite}
+              choosing={choosing}
+              onEnter={enter}
+              onDecline={() => setInvite(null)}
+            />
+          )}
+          {signOutButton(true)}
+        </>
+      }
+    />
   )
 }
 

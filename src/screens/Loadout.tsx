@@ -3,7 +3,6 @@ import type { Partner } from '../atproto/party'
 import { buildLoadout } from '../domain/loadout'
 import { CATEGORIES, formatRate } from '../domain/rates'
 import { SIMPLICITY, SIMPLICITY_KEYS, type Simplicity, toSimplicity } from '../domain/simplicity'
-import { Panel } from '../ui'
 
 const STORAGE_KEY = 'simplicity'
 
@@ -34,13 +33,42 @@ export function Loadout({ partners, me, suggested }: Props) {
   const dinner = loadout.find(({ category }) => category === 'dining')
 
   return (
-    <Panel title="Which card?">
+    <section className="menu-part space-y-4">
       {dinner && (
         <p className="bg-candle rounded-lg px-4 py-3 break-words">
           <strong>Dinner tonight?</strong> Use {dinner.card.owner.did === me ? 'your' : ownedBy(dinner.card.owner)}{' '}
           {dinner.card.name}. It earns {formatRate(dinner.rate)}.
         </p>
       )}
+      <h3 className="text-2xl">Which card?</h3>
+      <table className="w-full text-left">
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Spending</th>
+            <th scope="col">Card</th>
+            <th scope="col">Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {loadout.map(({ category, card, rate }) => (
+            <tr key={category}>
+              <th scope="row" className="w-full py-1.5 align-top font-normal">
+                {/* Dots lead across to the card, as on a menu. */}
+                <span className="after:border-clay flex items-baseline gap-2 after:min-w-4 after:grow after:border-b-2 after:border-dotted">
+                  {category === 'other' ? 'Everything else' : CATEGORIES[category]}
+                </span>
+              </th>
+              <td className="min-w-28 px-2 py-1.5 text-right align-top break-words">
+                <strong>{card.name}</strong>
+                <span className="text-smoke block text-sm">
+                  {card.owner.did === me ? 'Yours' : ownedBy(card.owner)}
+                </span>
+              </td>
+              <td className="py-1.5 text-right align-top font-bold">{formatRate(rate)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {/* With two cards or fewer, every choice gives the same answer. */}
       {cards.length > 2 && (
         <fieldset>
@@ -66,31 +94,6 @@ export function Loadout({ partners, me, suggested }: Props) {
           </div>
         </fieldset>
       )}
-      <table className="w-full text-left">
-        <thead className="sr-only">
-          <tr>
-            <th scope="col">Spending</th>
-            <th scope="col">Card</th>
-            <th scope="col">Rate</th>
-          </tr>
-        </thead>
-        <tbody className="divide-clay/40 divide-y">
-          {loadout.map(({ category, card, rate }) => (
-            <tr key={category}>
-              <th scope="row" className="py-2 pr-3 font-normal">
-                {category === 'other' ? 'Everything else' : CATEGORIES[category]}
-              </th>
-              <td className="py-2 pr-3 break-words">
-                <strong>{card.name}</strong>
-                <span className="text-smoke block text-sm">
-                  {card.owner.did === me ? 'Yours' : ownedBy(card.owner)}
-                </span>
-              </td>
-              <td className="py-2 text-right font-bold">{formatRate(rate)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
       {partners.some(({ error }) => error) && (
         <p className="text-sm">Some cards couldn't be loaded, so there may be a better pick.</p>
       )}
@@ -98,7 +101,7 @@ export function Loadout({ partners, me, suggested }: Props) {
         This assumes you pay in full each month, and treats every point as equal. 3x hotel points can be worth less than
         2% cash back.
       </p>
-    </Panel>
+    </section>
   )
 }
 
