@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-parchment: #f4e4bc;
+  --color-vellum: #fdf6e3;
+  --color-leather: #8b4513;
+  --color-ink: #4a2c2a;
+  --color-faded: #6b4c3b;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-parchment text-ink min-h-dvh font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold text-balance;
+  }
+  :focus-visible {
+    @apply outline-leather outline-2 outline-offset-2;
+  }
+}

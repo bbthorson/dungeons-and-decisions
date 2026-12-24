@@ -1,0 +1,44 @@
+# Dungeons & Decisions
+
+A static React app (Vite, TypeScript, Tailwind) served by a Cloudflare Worker with no script.
+There is no backend: the browser talks straight to each partner's atproto account host. Keep it that
+way unless a feature truly can't work without a server (reminders, for example).
+
+## Commands
+
+- `npm run check`: lint, unit tests, types, build. Run before committing.
+- `npm run devnet` and `npm run dev:local`: a local atproto network and the app pointed at it.
+- `npm run e2e`: the two-person flow in real browsers. Restart the devnet first. Run it after changing
+  anything in `src/atproto`, `lexicons` or the screens.
+
+## Where things are
+
+- `app.config.json`: the namespace for our data types, and the production address. The only place either is written.
+- `lexicons/*.json`: data types, with `{{nsid}}` for the namespace. `scripts/lexicons.mjs` generates
+  `src/lexicons`, which is not committed. Import types from there and never spell out an NSID.
+- `src/atproto`: sign-in (`auth.ts`), permissions (`client-metadata.ts`), and reading and writing a party (`party.ts`).
+  Screens call these and never the SDK.
+- `src/domain`: pure logic and writing, no network or React.
+- `src/screens`, `src/ui.tsx`: the interface.
+
+## How a party works
+
+- A party is one `memberspace` space owned by whoever created it, with the key `self`, so an account owns at most one.
+- **People write only to their own account.** Nobody can edit or delete their partner's records. Model shared
+  things as separate records from each person: goal progress is a sum of contributions, never a shared number.
+- Joining means writing a `member` record. Until then a party doesn't appear in the partner's list of
+  spaces, which is why the invite link has to name it. The link is not a secret; the owner's member list decides access.
+- Removing a partner stops new access at once, but a tab they already have open can read for up to 10 minutes.
+  Their records stay in their account.
+- There are no live updates. The party is read again when the window regains focus.
+
+## Rules
+
+- Spaces are private but **not encrypted**. Never add a field for card numbers, account numbers or credentials.
+- Everything on rpg.actor is public. Publishing there must be opt-in, and must leave out anything financial, including
+  a character's origin (`ORIGINS` reveals credit history and business ownership).
+- atproto has no decimals. Rates are integers in hundredths (`src/domain/rates.ts`).
+- Once a lexicon is published it can only change in compatible ways: add optional fields, don't rename or remove.
+- `src/domain/characters.ts` and `loadout.ts` are ported from the old app and not on screen yet.
+- Changing `SCOPE` makes everyone approve the app again.
+- Spaces are in beta. Check the installed `@atproto/lex-space` README rather than relying on memory.

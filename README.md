@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dungeons & Decisions
 
-## Getting Started
+Helps a couple manage their shared finances and rewards, with each person's money habits
+played as an RPG character. The ideas are in [docs/product.md](docs/product.md) and the voice is in
+[docs/product-guidelines.md](docs/product-guidelines.md).
 
-First, run the development server:
+It's a static web app with no backend. Each partner's data lives in their own
+[atproto](https://atproto.com) account, inside a private [space](https://atproto.com/guides/spaces) the two share.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**So far:** sign in, create a party, invite a partner by handle, and see each other's cards.
+
+**Next:** the character quiz, the loadout (which card to use where), points and goals, then opt-in
+publishing to [rpg.actor](https://rpg.actor).
+
+## Run it
+
+You need Node 24 or newer. No accounts or domain are needed: a local network provides both.
+
+```sh
+npm install
+npm run devnet      # leave running; prints two test accounts
+npm run dev:local   # in a second terminal
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://127.0.0.1:5173> (not `localhost`: atproto sign-in requires the IP). Use a second browser
+profile to be the other partner. Everything in the local network is lost when it stops.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run check   # lint, unit tests, types and build
+npm run e2e     # two people form a party, in real browsers
+```
 
-## Learn More
+`npm run e2e` needs a **freshly started** devnet and `dev:local` running. The first time, also run
+`npx --prefix devnet playwright install chromium`.
 
-To learn more about Next.js, take a look at the following resources:
+## Before real accounts can use it
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Account hosts refuse sign-in until our data types are published, which needs a domain with DNS you control
+(a `workers.dev` address can't do it).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. In `app.config.json`, set `nsid` to a name under that domain, reversed (`dnd.example.com` becomes
+   `com.example.dnd`), and `origin` to the address the app is served from. Choose `nsid` with care:
+   data saved under one name doesn't carry over to another.
+2. Add a DNS TXT record at `_lexicon.dnd.example.com` with `did=<the DID of the account that will publish>`.
+3. Run `npm run lexicons`, then publish the files in `.lexicons/` from that account, for example with
+   [`goat lex publish`](https://github.com/bluesky-social/goat).
+4. `npm run deploy`.

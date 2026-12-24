@@ -1,0 +1,13 @@
+{
+  "lexicon": 1,
+  "id": "{{nsid}}.party",
+  "defs": {
+    "main": {
+      "type": "space",
+      "key": "literal:self",
+      "title": "Dungeons & Decisions party",
+      "description": "A couple's private space for cards, points and shared goals.",
+      "collections": ["{{nsid}}.member", "{{nsid}}.card"]
+    }
+  }
+}
