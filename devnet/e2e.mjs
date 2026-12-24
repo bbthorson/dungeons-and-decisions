@@ -48,19 +48,45 @@ async function addCard(page, { name, issuer, everyday, dining }) {
   await page.getByRole('heading', { name, exact: true }).waitFor()
 }
 
-/** `spending` and `planning` are one answer per question, in order. */
-async function takeQuiz(page, { start = 'Take the quiz', spending, planning, cards }) {
-  await page.getByRole('button', { name: start }).click()
-  for (const part of [spending, planning]) {
-    const questions = page.getByRole('group')
-    assert.equal(await questions.count(), part.length)
-    for (const [index, answer] of part.entries()) {
-      await questions.nth(index).getByRole('radio').nth(answer - 1).check()
-    }
-    await page.getByRole('button', { name: 'Next' }).click()
+const seeWhatItSays = (page) => page.getByRole('button', { name: 'See what that says' }).click()
+
+/** Answers one page of the quiz, a number per question. */
+async function answer(page, values) {
+  const questions = page.getByRole('group')
+  assert.equal(await questions.count(), values.length)
+  for (const [index, value] of values.entries()) {
+    await questions.nth(index).getByRole('radio').nth(value - 1).check()
   }
+}
+
+/** `spending` and `planning` are one answer per question, in order. `reveals` are the headings after each part. */
+async function takeQuiz(page, { start = 'Take the quiz', spending, planning, cards, reveals }) {
+  await page.getByRole('button', { name: start }).click()
+  await answer(page, spending.slice(0, 1))
+  await page.getByRole('button', { name: 'Next' }).click()
+  await answer(page, spending.slice(1, 3))
+  await page.getByRole('button', { name: 'Next' }).click()
+  await answer(page, spending.slice(3))
+  await seeWhatItSays(page)
+  await page.getByRole('heading', { name: reveals[0] }).waitFor()
+  await shoot(page, 'reveal-1')
+  await page.getByRole('button', { name: 'On to planning' }).click()
+  // No way back into a part that's been revealed.
+  assert.equal(await page.getByRole('button', { name: 'Back' }).count(), 0)
+  await shoot(page, 'quiz-planning')
+  for (const at of [0, 2, 4]) {
+    await answer(page, planning.slice(at, at + 2))
+    if (at < 4) await page.getByRole('button', { name: 'Next' }).click()
+  }
+  await seeWhatItSays(page)
+  await page.getByRole('heading', { name: reveals[1] }).waitFor()
+  await shoot(page, 'reveal-2')
+  await page.getByRole('button', { name: 'One question left' }).click()
   await page.getByLabel(cards).check()
-  await page.getByRole('button', { name: 'See my character' }).click()
+  await seeWhatItSays(page)
+  await page.getByRole('heading', { name: reveals[2] }).waitFor()
+  await shoot(page, 'reveal-3')
+  await page.getByRole('button', { name: 'Done' }).click()
 }
 
 const seesCard = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor()
@@ -146,9 +172,8 @@ try {
     await alice.getByRole('heading', { name: 'Part 1 of 3: Spending' }).waitFor()
     await shoot(alice, 'quiz')
     await alice.getByRole('button', { name: 'Not now' }).click()
-    await takeQuiz(alice, { spending: [1, 1, 5, 5], planning: [6, 6, 6, 6, 6, 6], cards: 'Every edge' })
+    await takeQuiz(alice, { spending: [1, 1, 5, 5], planning: [6, 6, 6, 6, 6, 6], cards: 'Every edge', reveals: ['You feel every coin', 'Paladin', 'Deal them all'] })
     await alice.getByRole('heading', { name: 'Paladin' }).waitFor()
-    assert(await alice.getByRole('heading', { name: 'Paladin' }).evaluate((el) => el.getBoundingClientRect().top < 300))
     await alice.getByText("You'll see your table once Bob has taken the quiz too.").waitFor()
     await checkForUpdates(bob)
     await bob.getByText('Alice has a character already.').waitFor()
@@ -156,7 +181,7 @@ try {
   })
 
   await step('Bob takes it, and both see the same table', async () => {
-    await takeQuiz(bob, { spending: [11, 5, 1, 1], planning: [1, 1, 1, 1, 1, 1], cards: 'Keep it simple' })
+    await takeQuiz(bob, { spending: [11, 5, 1, 1], planning: [1, 1, 1, 1, 1, 1], cards: 'Keep it simple', reveals: ['The purse opens easily', 'Barbarian', 'Salt & Honey'] })
     await bob.getByRole('heading', { name: 'What I told Alice' }).waitFor()
     await checkForUpdates(alice)
     for (const page of [alice, bob]) {
@@ -167,7 +192,7 @@ try {
       assert(await page.getByLabel('Keep it simple').isChecked())
     }
     await shoot(alice, 'characters')
-    await takeQuiz(bob, { start: 'Take it again', spending: [1, 1, 5, 5], planning: [1, 1, 1, 1, 1, 1], cards: 'Balanced' })
+    await takeQuiz(bob, { start: 'Take it again', spending: [1, 1, 5, 5], planning: [1, 1, 1, 1, 1, 1], cards: 'Balanced', reveals: ['You feel every coin', 'Monk', 'The Quiet Corner'] })
     await bob.getByRole('heading', { name: 'The Quiet Corner' }).waitFor()
   })
 

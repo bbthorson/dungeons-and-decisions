@@ -117,7 +117,9 @@ export type ScaleQuestion = Scale & { id: ScaleId }
 export const CARDS_QUESTION = 'Between the two of you, how many cards would you happily juggle?'
 
 export type ScaleId = (typeof SPENDING_QUESTIONS | typeof PLANNING_QUESTIONS)[number]['id']
-export type Answers = Record<ScaleId, number> & { cards: Simplicity }
+type SpendingAnswers = Record<(typeof SPENDING_QUESTIONS)[number]['id'], number>
+type PlanningAnswers = Record<(typeof PLANNING_QUESTIONS)[number]['id'], number>
+export type Answers = SpendingAnswers & PlanningAnswers & { cards: Simplicity }
 
 /**
  * All a partner needs to see. Answers and scores stay with the person who gave them.
@@ -133,14 +135,14 @@ const CLASS_FOR: Record<Spending, Record<Planning, ClassKey>> = {
 }
 
 /** 4 to 26. Higher means spending comes more easily. */
-export function spendingScore(answers: Answers): number {
+export function spendingScore(answers: SpendingAnswers): number {
   check(SPENDING_QUESTIONS, answers)
   // The last two are reverse-scored, as published.
   return answers.fitsBetter + answers.troubleLimiting + (6 - answers.troubleSpending) + (6 - answers.shoppers)
 }
 
 /** 6 to 36. Higher means more planning. */
-export function planningScore(answers: Answers): number {
+export function planningScore(answers: PlanningAnswers): number {
   check(PLANNING_QUESTIONS, answers)
   return PLANNING_QUESTIONS.reduce((sum, { id }) => sum + answers[id], 0)
 }
@@ -192,7 +194,7 @@ function tableFor(a: Spending, b: Spending): keyof typeof TABLES {
 }
 
 /** A missing or impossible answer must never quietly become a class. */
-function check(questions: readonly { id: ScaleId; max: number }[], answers: Answers): void {
+function check<Id extends ScaleId>(questions: readonly { id: Id; max: number }[], answers: Record<Id, number>): void {
   for (const { id, max } of questions) {
     const answer = answers[id]
     if (!Number.isInteger(answer) || answer < 1 || answer > max) {

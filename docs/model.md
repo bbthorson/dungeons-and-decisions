@@ -40,6 +40,10 @@ Save those results and never the class name, so classes can be renamed later.
 
 The classes, the tables and the advice that comes with them are ours. No study tested them.
 
+**On screen,** nobody sees more than two questions at a time, and each part ends by saying what it came to. That pacing is ours,
+and seeing one result could sway the answers that follow. To limit that, a reveal never says which characters
+the next part would decide between, and nobody can go back into a part once it's revealed.
+
 ## What we can claim
 
 - **Yes:** the questions come from published, peer-reviewed scales.

@@ -32,7 +32,6 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   const isOwner = partyOwner(uri) === user.did
   const [view, setView] = useState<View | null>(null)
   const [quizzing, setQuizzing] = useState(false)
-  const [quizzed, setQuizzed] = useState(false)
   const { busy, error, run } = useAction()
 
   const refresh = useCallback(
@@ -83,13 +82,12 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   if (quizzing) {
     return (
       <Quiz
-        onCancel={() => setQuizzing(false)}
-        onDone={async (result) => {
+        partner={partner}
+        onSave={async (result) => {
           await saveResult(space, result)
           await refresh()
-          setQuizzed(true)
-          setQuizzing(false)
         }}
+        onClose={() => setQuizzing(false)}
       />
     )
   }
@@ -102,7 +100,7 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
         me={user.did}
         suggested={me?.result && partner?.result ? comparePartners(me.result, partner.result).cards : null}
       />
-      {me && !me.error && <Characters me={me} partner={partner} arriving={quizzed} onQuiz={() => setQuizzing(true)} />}
+      {me && !me.error && <Characters me={me} partner={partner} onQuiz={() => setQuizzing(true)} />}
       {me && <Cards partner={me} title="Your cards" space={space} onChange={refresh} />}
       {me && <AddCard space={space} onAdded={refresh} />}
       {partners.map((partner) => (

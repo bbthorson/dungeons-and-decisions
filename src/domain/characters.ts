@@ -43,6 +43,48 @@ export const CLASSES = {
   },
 } as const
 
+/** What each part of the quiz says, revealed as soon as it's done. */
+export const REVEALS = {
+  spending: {
+    hard: {
+      title: 'You feel every coin',
+      description: "Paying stings a little, even when the thing is worth it. You're in good company here.",
+    },
+    between: {
+      title: 'Coins come and go',
+      description: "Paying doesn't sting much, and it doesn't run away with you either.",
+    },
+    easy: {
+      title: 'The purse opens easily',
+      description: "When something looks good, you tend to say yes before counting. You won't hear a sigh from me.",
+    },
+  },
+  planning: {
+    ahead: {
+      title: "You like to see what's coming",
+      description: "You'd rather know next month's plan before next month arrives.",
+    },
+    byEar: {
+      title: 'You take it as it comes',
+      description: 'Next month can wait until next month. It leaves you free to change your mind.',
+    },
+  },
+  cards: {
+    simple: {
+      title: 'A light pocket',
+      description: "Two cards at most. I'll pick the ones that do the most work.",
+    },
+    balanced: {
+      title: 'A handful',
+      description: 'Up to four. Enough to cover the usual spending without a chart on the wall.',
+    },
+    everyEdge: {
+      title: 'Deal them all',
+      description: "Any number, as long as each one earns its place. I'll tell you which to use when.",
+    },
+  },
+} as const
+
 /** What two people make together. Neither partner is ever the problem. */
 export const TABLES = {
   quietCorner: {

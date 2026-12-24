@@ -1,27 +1,22 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import type { Partner } from '../atproto/party'
 import { CLASSES, PLANNERS, TABLES } from '../domain/characters'
 import { classOf, comparePartners, type Result } from '../domain/model'
 import { nameOf } from '../domain/names'
+import { SIMPLICITY } from '../domain/simplicity'
 import { Button, Panel } from '../ui'
 
-type Props = { me: Partner; partner: Partner | undefined; arriving: boolean; onQuiz: () => void }
+type Props = { me: Partner; partner: Partner | undefined; onQuiz: () => void }
 
 /** Each person's character, then the two together. A partner's stays hidden until you have your own. */
-export function Characters({ me, partner, arriving, onQuiz }: Props) {
-  const top = useRef<HTMLDivElement>(null)
-  // Straight from the quiz, go to what it said.
-  useEffect(() => {
-    if (arriving) top.current?.scrollIntoView()
-  }, [arriving])
-
+export function Characters({ me, partner, onQuiz }: Props) {
   // Their quiz may be saved but unreadable just now, so don't say it isn't there.
   const waitingFor = partner && !partner.error && !partner.result
 
   if (!me.result) {
     return (
       <Panel title="Who are you at this table?">
-        <p>Eleven questions, about three minutes. There are no wrong answers, only regulars I haven't met yet.</p>
+        <p>Eleven questions in three short parts. You'll learn something after each. There are no wrong answers, only regulars I haven't met yet.</p>
         {partner?.result && <p>{nameOf(partner)} has a character already. You'll see it once you have yours.</p>}
         <Button onClick={onQuiz}>Take the quiz</Button>
       </Panel>
@@ -29,8 +24,8 @@ export function Characters({ me, partner, arriving, onQuiz }: Props) {
   }
 
   return (
-    <div ref={top} className="space-y-6">
-      <Character title="Your character" result={me.result}>
+    <>
+      <Character title="Your character" traits={me.result}>
         {waitingFor && <p>You'll see your table once {nameOf(partner)} has taken the quiz too.</p>}
         <Button quiet onClick={onQuiz}>
           Take it again
@@ -39,16 +34,18 @@ export function Characters({ me, partner, arriving, onQuiz }: Props) {
       {partner?.result && (
         <>
           {/* The writing says "you", so make clear who it's talking to. */}
-          <Character title={`What I told ${nameOf(partner)}`} result={partner.result} />
+          <Character title={`What I told ${nameOf(partner)}`} traits={partner.result} />
           <Table results={[me.result, partner.result]} />
         </>
       )}
-    </div>
+    </>
   )
 }
 
-function Character({ title, result, children }: { title: string; result: Result; children?: ReactNode }) {
-  const character = CLASSES[classOf(result)]
+type CharacterProps = { title: string; traits: Pick<Result, 'spending' | 'planning'>; children?: ReactNode }
+
+export function Character({ title, traits, children }: CharacterProps) {
+  const character = CLASSES[classOf(traits)]
   return (
     <Panel title={title}>
       <div>
@@ -61,7 +58,7 @@ function Character({ title, result, children }: { title: string; result: Result;
   )
 }
 
-function Table({ results: [mine, theirs] }: { results: [Result, Result] }) {
+export function Table({ results: [mine, theirs], children }: { results: [Result, Result]; children?: ReactNode }) {
   const pair = comparePartners(mine, theirs)
   const table = TABLES[pair.table]
   return (
@@ -69,6 +66,10 @@ function Table({ results: [mine, theirs] }: { results: [Result, Result] }) {
       <h3 className="text-3xl">{table.name}</h3>
       <p>{table.description}</p>
       <p>{PLANNERS[pair.planners]}</p>
+      <p>
+        You'll go by the smaller of your two answers on cards: {SIMPLICITY[pair.cards].detail}.
+      </p>
+      {children}
     </Panel>
   )
 }
