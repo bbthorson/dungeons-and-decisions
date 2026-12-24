@@ -7,9 +7,10 @@ played as an RPG character. The ideas are in [docs/product.md](docs/product.md) 
 It's a static web app with no backend. Each partner's data lives in their own
 [atproto](https://atproto.com) account, inside a private [space](https://atproto.com/guides/spaces) the two share.
 
-**So far:** sign in, create a party, invite a partner by handle, and see each other's cards.
+**So far:** sign in, create a party, invite a partner by handle, see each other's cards, and
+get a loadout: which card to use where.
 
-**Next:** the character quiz, the loadout (which card to use where), points and goals, then opt-in
+**Next:** the character quiz, points and goals, then opt-in
 publishing to [rpg.actor](https://rpg.actor).
 
 ## Run it

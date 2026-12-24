@@ -16,6 +16,7 @@ import {
 import { CATEGORIES, CATEGORY_KEYS, formatRate } from '../domain/rates'
 import { Button, ErrorNote, Field, Panel, lostAccess, useAction } from '../ui'
 import { AddCard } from './AddCard'
+import { Loadout } from './Loadout'
 
 type View = { partners: Partner[]; invited: User['did'][] }
 
@@ -73,6 +74,7 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   return (
     <>
       <ErrorNote error={error} />
+      <Loadout partners={view.partners} me={user.did} />
       {me && <Cards partner={me} title="Your cards" space={space} onChange={refresh} />}
       {me && <AddCard space={space} onAdded={refresh} />}
       {partners.map((partner) => (

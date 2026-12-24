@@ -49,6 +49,7 @@ async function addCard(page, { name, issuer, everyday, dining }) {
 }
 
 const seesCard = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor()
+const picks = (page, row) => page.getByRole('row', { name: row }).waitFor()
 const checkForUpdates = (page) => page.getByRole('button', { name: 'Check for updates' }).click()
 async function shoot(page, name) {
   if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true })
@@ -101,6 +102,21 @@ try {
     assert.equal(await alice.getByRole('button', { name: 'Remove Freedom' }).count(), 0)
     await shoot(alice, 'party-alice')
     await shoot(bob, 'party-bob')
+  })
+
+  await step('Both get the same loadout, even where cards tie', async () => {
+    await addCard(bob, { name: 'Diner', issuer: 'Citi', everyday: '1', dining: '4' })
+    await checkForUpdates(alice)
+    await seesCard(alice, 'Diner')
+    // Gold and Diner both earn 4x on dining. Gold was added first.
+    await picks(alice, /^Dining Gold Yours 4x$/)
+    await picks(bob, /^Dining Gold Alice's 4x$/)
+    await picks(alice, /^Everything else Freedom Bob's 1.5x$/)
+    await picks(bob, /^Everything else Freedom Yours 1.5x$/)
+    await alice.getByLabel('Keep it simple').check()
+    await shoot(alice, 'loadout')
+    await alice.reload()
+    assert(await alice.getByLabel('Keep it simple').isChecked())
   })
 
   await step('Bob finds the party again after a reload', async () => {
