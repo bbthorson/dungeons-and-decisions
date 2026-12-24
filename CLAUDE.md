@@ -40,5 +40,6 @@ way unless a feature truly can't work without a server (reminders, for example).
 - atproto has no decimals. Rates are integers in hundredths (`src/domain/rates.ts`).
 - Once a lexicon is published it can only change in compatible ways: add optional fields, don't rename or remove.
 - `src/domain/characters.ts` and `loadout.ts` are ported from the old app and not on screen yet.
-- Changing `SCOPE` makes everyone approve the app again.
+- A new collection goes in both `lexicons/party.json` and `SCOPE` (`client-metadata.ts`); a test holds them together.
+  Changing `SCOPE` makes everyone approve the app again.
 - Spaces are in beta. Check the installed `@atproto/lex-space` README rather than relying on memory.

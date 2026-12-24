@@ -1,18 +1,24 @@
+import { spaceScope } from '@bbthorson/atproto-cf-auth/spaces'
 import appConfig from '../../app.config.json' with { type: 'json' }
 
 const { nsid, origin } = appConfig
-const party = `${nsid}.party`
+const type = `${nsid}.party`
 
 /**
- * What we ask an account host for, and nothing more:
- *  - `atproto`: who the person is.
- *  - Any party they're in: read it, and write their own records to it.
- *  - Only parties under their own account: create one and change who's in it.
+ * Every collection in lexicons/party.json. Naming them in each permission lets
+ * people sign in before our data types are published: otherwise their account
+ * host looks the list up, and refuses if it can't.
  */
+const collections = [`${nsid}.member`, `${nsid}.card`]
+
+/** What we ask an account host for, and nothing more. */
 export const SCOPE = [
+  // Who the person is.
   'atproto',
-  `space:${party}?authority=*`,
-  `space:${party}?action=read_self&manage=create&manage=update`,
+  // Any party they're in: read it, and write their own records to it.
+  spaceScope({ type, collections, authority: '*', actions: ['read', 'create', 'update', 'delete'] }),
+  // Only parties under their own account: create one and change who's in it.
+  spaceScope({ type, collections, actions: ['read_self'], manage: ['create', 'update'] }),
 ].join(' ')
 
 /** Served at /client-metadata.json by the build. Its URL is our OAuth client ID. */

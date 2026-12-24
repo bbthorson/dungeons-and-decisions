@@ -35,15 +35,17 @@ npm run e2e     # two people form a party, in real browsers
 `npm run e2e` needs a **freshly started** devnet and `dev:local` running. The first time, also run
 `npx --prefix devnet playwright install chromium`.
 
-## Before real accounts can use it
+## Put it online
 
-Account hosts refuse sign-in until our data types are published, which needs a domain with DNS you control
-(a `workers.dev` address can't do it).
+`npm run deploy` serves it at the `origin` in `app.config.json`. Any address works, `workers.dev` included.
 
-1. In `app.config.json`, set `nsid` to a name under that domain, reversed (`dnd.example.com` becomes
-   `com.example.dnd`), and `origin` to the address the app is served from. Choose `nsid` with care:
-   data saved under one name doesn't carry over to another.
-2. Add a DNS TXT record at `_lexicon.dnd.example.com` with `did=<the DID of the account that will publish>`.
-3. Run `npm run lexicons`, then publish the files in `.lexicons/` from that account, for example with
+Before people save data they'd mind losing, choose the real `nsid` in `app.config.json`. It names our data
+types, and data saved under one name doesn't carry over to another. It should be a domain you control,
+reversed: `dnd.example.com` becomes `com.example.dnd`.
+
+Then publish the data types. Sign-in works without this, but the approval screen shows a raw name instead of
+"Dungeons & Decisions party", and other apps can't look the types up.
+
+1. Add a DNS TXT record at `_lexicon.dnd.example.com` with `did=<the DID of the account that will publish>`.
+2. Run `npm run lexicons`, then publish the files in `.lexicons/` from that account, for example with
    [`goat lex publish`](https://github.com/bluesky-social/goat).
-4. `npm run deploy`.
