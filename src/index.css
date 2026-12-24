@@ -1,17 +1,32 @@
+/* Colors and type are explained in docs/brand.md. */
+@import '@fontsource/alegreya/700.css';
+@import '@fontsource/alegreya-sans/400.css';
+@import '@fontsource/alegreya-sans/700.css';
 @import 'tailwindcss';
 
 @theme {
-  --color-parchment: #f4e4bc;
-  --color-vellum: #fdf6e3;
-  --color-leather: #8b4513;
-  --color-ink: #4a2c2a;
-  --color-faded: #6b4c3b;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --color-plaster: #f3e2d0;
+  --color-linen: #fffaf3;
+  --color-ink: #2e1a1f;
+  --color-smoke: #6a4a48;
+  --color-wine: #7a1f3d;
+  --color-clay: #a9705a;
+  --color-candle: #f0b03f;
+  --color-sage: #46643a;
+  --color-ember: #a62b17;
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-sans: 'Alegreya Sans', system-ui, sans-serif;
+  --text-sm: 0.9rem;
 }
 
 @layer base {
+  html {
+    /* 18px for most people: Alegreya Sans runs small. */
+    font-size: 112.5%;
+  }
   body {
-    @apply bg-parchment text-ink min-h-dvh font-sans antialiased;
+    @apply bg-plaster text-ink min-h-dvh font-sans antialiased;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   h1,
   h2,
@@ -19,6 +34,6 @@
     @apply font-display font-bold text-balance;
   }
   :focus-visible {
-    @apply outline-leather outline-2 outline-offset-2;
+    @apply outline-wine outline-2 outline-offset-2;
   }
 }

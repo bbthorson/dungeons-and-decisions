@@ -107,7 +107,7 @@ export async function invitePartner(user: User, space: SpaceRefString, handle: s
   if (did === user.did) throw new Error("That's your own handle. Enter your partner's.")
   const members = await openMembers(user, space)
   for await (const existing of members.members()) {
-    if (existing.did !== did) throw new Error('A party holds two people. Remove the other invite first.')
+    if (existing.did !== did) throw new Error('A table seats two. Remove the other invite first.')
   }
   await members.putMembers([{ did, read: true, write: true }])
 }
@@ -118,6 +118,6 @@ export async function removePartner(user: User, space: SpaceRefString, did: DidS
 }
 
 async function openMembers(user: User, space: SpaceRefString): Promise<MemberManager> {
-  if (partyOwner(space) !== user.did) throw new Error('Only the person who created the party can do that.')
+  if (partyOwner(space) !== user.did) throw new Error('Only the person who started the table can do that.')
   return SpaceManager.open(user.client.agent, space, { policies: [MemberspacePolicyManager] })
 }

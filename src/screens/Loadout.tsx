@@ -24,24 +24,33 @@ export function Loadout({ partners, me }: Props) {
     setSimplicity(next)
   }
 
+  const loadout = buildLoadout(cards, SIMPLICITY[simplicity].maxCards)
+  const dinner = loadout.find(({ category }) => category === 'dining')
+
   return (
     <Panel title="Which card?">
+      {dinner && (
+        <p className="bg-candle rounded-lg px-4 py-3 break-words">
+          <strong>Dinner tonight?</strong> Use {dinner.card.owner.did === me ? 'your' : ownedBy(dinner.card.owner)}{' '}
+          {dinner.card.name}. It earns {formatRate(dinner.rate)}.
+        </p>
+      )}
       {/* With two cards or fewer, every choice gives the same answer. */}
       {cards.length > 2 && (
         <fieldset>
-          <legend className="font-semibold">How many cards will you really juggle?</legend>
+          <legend className="font-bold">How many cards will you really juggle?</legend>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
             {SIMPLICITY_KEYS.map((key) => (
               <label key={key} className="flex items-center gap-2">
                 <input
                   type="radio"
                   name="simplicity"
-                  className="accent-leather"
+                  className="accent-wine"
                   checked={key === simplicity}
                   onChange={() => choose(key)}
                 />
                 <span>
-                  {SIMPLICITY[key].label} <span className="text-faded text-sm">({SIMPLICITY[key].detail})</span>
+                  {SIMPLICITY[key].label} <span className="text-smoke text-sm">({SIMPLICITY[key].detail})</span>
                 </span>
               </label>
             ))}
@@ -56,19 +65,19 @@ export function Loadout({ partners, me }: Props) {
             <th scope="col">Rate</th>
           </tr>
         </thead>
-        <tbody className="divide-leather/20 divide-y">
-          {buildLoadout(cards, SIMPLICITY[simplicity].maxCards).map(({ category, card, rate }) => (
+        <tbody className="divide-clay/40 divide-y">
+          {loadout.map(({ category, card, rate }) => (
             <tr key={category}>
               <th scope="row" className="py-2 pr-3 font-normal">
                 {category === 'other' ? 'Everything else' : CATEGORIES[category]}
               </th>
               <td className="py-2 pr-3 break-words">
                 <strong>{card.name}</strong>
-                <span className="text-faded block text-sm">
-                  {card.owner.did === me ? 'Yours' : `${card.owner.displayName ?? card.owner.handle ?? 'Your partner'}'s`}
+                <span className="text-smoke block text-sm">
+                  {card.owner.did === me ? 'Yours' : ownedBy(card.owner)}
                 </span>
               </td>
-              <td className="py-2 text-right font-semibold">{formatRate(rate)}</td>
+              <td className="py-2 text-right font-bold">{formatRate(rate)}</td>
             </tr>
           ))}
         </tbody>
@@ -76,11 +85,16 @@ export function Loadout({ partners, me }: Props) {
       {partners.some(({ error }) => error) && (
         <p className="text-sm">Some cards couldn't be loaded, so there may be a better pick.</p>
       )}
-      <p className="text-faded text-sm">
-        This treats every point as equal. 3x hotel points can be worth less than 2% cash back.
+      <p className="text-smoke text-sm">
+        This assumes you pay in full each month, and treats every point as equal. 3x hotel points can be worth less than
+        2% cash back.
       </p>
     </Panel>
   )
+}
+
+function ownedBy({ displayName, handle }: Partner): string {
+  return `${displayName ?? handle ?? 'Your partner'}'s`
 }
 
 function compare(a: string, b: string): number {

@@ -2,8 +2,8 @@ import { type ComponentProps, type ReactNode, useState } from 'react'
 
 export function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-leather/40 bg-vellum space-y-4 rounded-lg border-2 p-5 shadow-sm">
-      <h2 className="text-xl">{title}</h2>
+    <section className="border-clay/40 bg-linen space-y-4 rounded-xl border p-5">
+      <h2 className="text-2xl">{title}</h2>
       {children}
     </section>
   )
@@ -11,17 +11,17 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
 
 export function Button({ quiet, ...props }: ComponentProps<'button'> & { quiet?: boolean }) {
   const look = quiet
-    ? 'text-leather underline underline-offset-4 hover:text-ink'
-    : 'bg-leather text-vellum hover:bg-ink px-4 py-2.5 font-semibold'
-  return <button type="button" {...props} className={`cursor-pointer rounded disabled:cursor-wait disabled:opacity-60 ${look}`} />
+    ? 'text-wine font-bold underline underline-offset-4 hover:text-ink'
+    : 'bg-wine text-linen hover:bg-ink px-4 py-2.5 font-bold'
+  return <button type="button" {...props} className={`cursor-pointer rounded-lg disabled:cursor-wait disabled:opacity-60 ${look}`} />
 }
 
 export function Field({ label, hint, ...props }: ComponentProps<'input'> & { label: string; hint?: string }) {
   return (
     <label className="block space-y-1">
-      <span className="font-semibold">{label}</span>
-      <input {...props} className="border-leather/60 block w-full rounded border-2 bg-white px-3 py-2" />
-      {hint && <span className="text-faded block text-sm">{hint}</span>}
+      <span className="font-bold">{label}</span>
+      <input {...props} className="border-clay block w-full rounded-lg border-2 bg-white px-3 py-2" />
+      {hint && <span className="text-smoke block text-sm">{hint}</span>}
     </label>
   )
 }
@@ -29,7 +29,7 @@ export function Field({ label, hint, ...props }: ComponentProps<'input'> & { lab
 export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null
   return (
-    <p role="alert" className="rounded border-2 border-red-800/50 bg-red-50 px-3 py-2 text-red-900">
+    <p role="alert" className="border-ember text-ember bg-linen rounded-lg border-2 px-3 py-2 font-bold">
       {explain(error)}
     </p>
   )
@@ -39,9 +39,9 @@ export function ErrorNote({ error }: { error: unknown }) {
 function explain(error: unknown): string {
   const code = errorCode(error)
   if (code === 'SpaceNotFound') {
-    return "You can't open this party. Ask your partner to check they invited the handle you're signed in with."
+    return "You can't open this table. Ask your partner to check they invited the handle you're signed in with."
   }
-  if (code === 'SpaceDeleted') return 'This party has been deleted.'
+  if (code === 'SpaceDeleted') return 'This table has been deleted.'
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 

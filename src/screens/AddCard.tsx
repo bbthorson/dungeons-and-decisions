@@ -40,7 +40,7 @@ export function AddCard({ space, onAdded }: { space: PartyClient; onAdded: () =>
           <Field
             label="Card name"
             placeholder="Sapphire Preferred"
-            hint="Not the card number."
+            hint="Just the name. Never the card number."
             autoComplete="off"
             required
             pattern=".*\S.*"
@@ -68,7 +68,7 @@ export function AddCard({ space, onAdded }: { space: PartyClient; onAdded: () =>
           onChange={(event) => setCard({ ...card, baseRate: event.target.value })}
         />
         <details>
-          <summary className="cursor-pointer font-semibold">Bonus categories</summary>
+          <summary className="cursor-pointer font-bold">Bonus categories</summary>
           <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {CATEGORY_KEYS.map((key) => (
               <Field

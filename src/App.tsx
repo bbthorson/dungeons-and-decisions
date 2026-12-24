@@ -42,7 +42,7 @@ export function App() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
       <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-3xl">Dungeons &amp; Decisions</h1>
+        <h1 className="text-4xl">Hearth &amp; Hoard</h1>
         {user && (
           <Button
             quiet
@@ -63,7 +63,7 @@ export function App() {
       <main className="space-y-6">
         <ErrorNote error={startupError ?? signingOut.error} />
         {!ready ? (
-          <p>Unrolling the map…</p>
+          <p>Opening up…</p>
         ) : !user ? (
           <SignIn invite={invite} />
         ) : space ? (

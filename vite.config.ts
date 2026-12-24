@@ -20,6 +20,8 @@ function clientMetadata(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), clientMetadata()],
+  // Our security rules only allow fonts served as files.
+  build: { assetsInlineLimit: 0 },
   // atproto OAuth only allows local development on the IP, not on "localhost".
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   test: { include: ['src/**/*.test.ts'] },

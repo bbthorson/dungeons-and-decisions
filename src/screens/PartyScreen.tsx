@@ -53,14 +53,14 @@ export function PartyScreen({ user, uri, onLeave }: Props) {
   }, [refresh])
 
   if (!view) {
-    if (!error) return <p>Gathering the party…</p>
+    if (!error) return <p>Setting your table…</p>
     return (
       <>
         <ErrorNote error={error} />
         <Button onClick={refresh}>Try again</Button>
         <p>
           <Button quiet onClick={onLeave}>
-            Choose another party
+            Choose another table
           </Button>
         </p>
       </>
@@ -118,7 +118,7 @@ function NameYourself({ space, onDone }: { space: PartyClient; onDone: () => Pro
         />
         <ErrorNote error={error} />
         <Button type="submit" disabled={busy}>
-          Enter the party
+          Continue
         </Button>
       </form>
     </Panel>
@@ -132,13 +132,13 @@ function Cards(props: { partner: Partner; title: string; space?: PartyClient; on
   return (
     <Panel title={title}>
       <ErrorNote error={partner.error ?? error} />
-      {!partner.error && partner.cards.length === 0 && <p className="text-faded">No cards yet.</p>}
-      <ul className="divide-leather/20 divide-y">
+      {!partner.error && partner.cards.length === 0 && <p className="text-smoke">No cards yet.</p>}
+      <ul className="divide-clay/40 divide-y">
         {partner.cards.map((card) => (
           <li key={card.rkey} className="flex items-start justify-between gap-4 py-3">
             <div className="min-w-0 break-words">
-              <h3>{card.name}</h3>
-              <p className="text-faded text-sm">
+              <h3 className="text-lg">{card.name}</h3>
+              <p className="text-smoke text-sm">
                 {[
                   card.issuer,
                   ...CATEGORY_KEYS.flatMap((key) => {
@@ -181,7 +181,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
 
   if (!partner) {
     return (
-      <Panel title="Summon your partner">
+      <Panel title="Invite your partner">
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -196,7 +196,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
           <Field
             label="Their handle"
             placeholder="them.bsky.social"
-            hint="They'll be able to see every card in this party."
+            hint="They'll be able to see every card at this table."
             autoCapitalize="none"
             spellCheck={false}
             required
@@ -205,7 +205,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
           />
           <ErrorNote error={error} />
           <Button type="submit" disabled={busy}>
-            {busy ? 'Sending word…' : 'Invite'}
+            {busy ? 'Inviting…' : 'Invite'}
           </Button>
         </form>
       </Panel>
@@ -214,7 +214,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
 
   const joined = view.partners.some(({ did }) => did === partner)
   return (
-    <Panel title={joined ? 'Your party is complete' : 'Send them this link'}>
+    <Panel title={joined ? "You're both here" : 'Send them this link'}>
       {!joined && (
         <Field
           label="Invite link"
@@ -228,7 +228,7 @@ function Invites({ user, uri, view, onChange }: InvitesProps) {
       {confirming ? (
         <div className="space-y-3">
           <p>
-            You'll stop seeing each other's cards. If they have the party open right now, it can take up
+            You'll stop seeing each other's cards. If they have the table open right now, it can take up
             to 10 minutes to close to them.
           </p>
           <div className="flex items-center gap-4">

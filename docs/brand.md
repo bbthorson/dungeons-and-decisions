@@ -105,7 +105,7 @@ tells nobody else. That needs `font-src 'self'` in `public/_headers`.
 
 - Rounded corners, thin clay borders, flat color. No paper textures, burnt edges, scrolls or gothic lettering.
 - Pictures show tavern things: a cup, a loaf, a key, a purse, a lit hearth. Simple shapes in the palette.
-- The logo isn't designed yet. Start from a hearth arch with a coin in it, readable at 16px.
+- The logo isn't designed yet. `public/icon.svg` stands in: a hearth arch with a coin in it.
 
 ## Staying clear of Dungeons & Dragons
 

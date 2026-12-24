@@ -24,7 +24,7 @@ export const SCOPE = [
 /** Served at /client-metadata.json by the build. Its URL is our OAuth client ID. */
 export const productionClientMetadata = {
   client_id: `${origin}/client-metadata.json` as `https://${string}`,
-  client_name: 'Dungeons & Decisions',
+  client_name: 'Hearth & Hoard',
   client_uri: origin as `https://${string}`,
   redirect_uris: [`${origin}/`] as [`https://${string}`],
   scope: SCOPE,

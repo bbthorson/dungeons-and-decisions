@@ -30,9 +30,9 @@ function Invitation({ user, invite, onEnter, onDecline }: InvitationProps) {
   const { busy, error, run } = useAction()
 
   return (
-    <Panel title="You've been summoned">
+    <Panel title="There's a seat saved for you">
       <p>
-        <strong>{name}</strong> invited you to their party. If you join, they'll see every card you
+        <strong>{name}</strong> invited you to their table. If you join, they'll see every card you
         add here. Only join if you know them.
       </p>
       <ErrorNote error={error} />
@@ -46,7 +46,7 @@ function Invitation({ user, invite, onEnter, onDecline }: InvitationProps) {
             })
           }
         >
-          {busy ? 'Joining…' : 'Join the party'}
+          {busy ? 'Joining…' : 'Join the table'}
         </Button>
         <Button quiet onClick={onDecline}>
           Not now
@@ -78,13 +78,13 @@ function MyParties({ user, choosing, onEnter }: Pick<Props, 'user' | 'choosing' 
   }, [user])
 
   if (loadError) return <ErrorNote error={loadError} />
-  if (!parties) return <p>Looking for your party…</p>
+  if (!parties) return <p>Finding your table…</p>
   // Each account can own one party.
   const ownsOne = parties.some((party) => partyOwner(party) === user.did)
   return (
     <>
       {parties.length > 0 && (
-        <Panel title="Which party?">
+        <Panel title="Which table?">
           <ul className="space-y-3">
             {parties.map((party) => (
               <li key={party}>
@@ -95,14 +95,14 @@ function MyParties({ user, choosing, onEnter }: Pick<Props, 'user' | 'choosing' 
         </Panel>
       )}
       {!ownsOne && (
-        <Panel title="Start your party">
+        <Panel title="Let's get you a table">
           <p>
-            One of you creates the party, then invites the other. If your partner already has, open
-            the link they sent you.
+            One of you starts the table, then invites the other. If your partner already has, open the
+            link they sent you.
           </p>
           <ErrorNote error={error} />
           <Button disabled={busy} onClick={() => run(async () => onEnter(await createParty(user)))}>
-            {busy ? 'Gathering…' : 'Create a party'}
+            {busy ? 'Starting…' : 'Start a table'}
           </Button>
         </Panel>
       )}
@@ -113,7 +113,7 @@ function MyParties({ user, choosing, onEnter }: Pick<Props, 'user' | 'choosing' 
 function PartyChoice({ user, party, onEnter }: { user: User; party: SpaceRefString; onEnter: Props['onEnter'] }) {
   const owner = partyOwner(party)
   const name = useAccountName(owner)
-  return <Button onClick={() => onEnter(party)}>{owner === user.did ? 'Your party' : `${name}'s party`}</Button>
+  return <Button onClick={() => onEnter(party)}>{owner === user.did ? 'Your table' : `${name}'s table`}</Button>
 }
 
 function useAccountName(did: User['did']): string {

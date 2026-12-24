@@ -10,10 +10,10 @@ export function SignIn({ invite }: { invite: SpaceRefString | null }) {
   const returnTo = invite ? new URL(inviteLink(location.origin, invite)).search : ''
 
   return (
-    <Panel title={invite ? 'Your partner is waiting' : 'Two adventurers, one treasure map'}>
+    <Panel title={invite ? "There's a seat saved for you" : 'Come in, you two'}>
       <p>
         {invite
-          ? 'Sign in with the account they invited to join the party.'
+          ? 'Sign in with the account they invited to join their table.'
           : 'Pool your cards and points, and always know which one to use.'}
       </p>
       <form
@@ -35,10 +35,10 @@ export function SignIn({ invite }: { invite: SpaceRefString | null }) {
         />
         <ErrorNote error={error} />
         <Button type="submit" disabled={busy}>
-          {busy ? 'Opening the gates…' : 'Sign in'}
+          {busy ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
-      <p className="text-faded text-sm">
+      <p className="text-smoke text-sm">
         What you add stays in your own account, shared only with your partner. It's private, but not
         encrypted: never enter card or account numbers.
       </p>

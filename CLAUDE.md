@@ -1,4 +1,4 @@
-# Dungeons & Decisions
+# Hearth & Hoard
 
 A static React app (Vite, TypeScript, Tailwind) served by a Cloudflare Worker with no script.
 There is no backend: the browser talks straight to each partner's atproto account host. Keep it that
@@ -23,6 +23,8 @@ way unless a feature truly can't work without a server (reminders, for example).
 
 ## How a party works
 
+People see "table". Code and data types say `party`.
+
 - A party is one `memberspace` space owned by whoever created it, with the key `self`, so an account owns at most one.
 - **People write only to their own account.** Nobody can edit or delete their partner's records. Model shared
   things as separate records from each person: goal progress is a sum of contributions, never a shared number.
@@ -34,7 +36,7 @@ way unless a feature truly can't work without a server (reminders, for example).
 
 ## Rules
 
-- The app is becoming **Hearth & Hoard**. Read `docs/brand.md` before writing words people will see or styling a screen.
+- The repo, Worker and live address keep the old name, Dungeons & Decisions. Read `docs/brand.md` before writing words people will see or styling a screen.
   Where `docs/product.md` differs, the brand guide wins.
 - Spaces are private but **not encrypted**. Never add a field for card numbers, account numbers or credentials.
 - Everything on rpg.actor is public. Publishing there must be opt-in, and must leave out anything financial, including

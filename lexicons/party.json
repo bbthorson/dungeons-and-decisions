@@ -5,7 +5,7 @@
     "main": {
       "type": "space",
       "key": "literal:self",
-      "title": "Dungeons & Decisions party",
+      "title": "Hearth & Hoard table",
       "description": "A couple's private space for cards, points and shared goals.",
       "collections": ["{{nsid}}.member", "{{nsid}}.card"]
     }

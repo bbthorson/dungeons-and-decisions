@@ -1,4 +1,4 @@
-# Dungeons & Decisions
+# Hearth & Hoard
 
 Helps a couple manage their shared finances and rewards, with each person's money habits
 played as an RPG character. The ideas are in [docs/product.md](docs/product.md) and the voice is in
@@ -7,7 +7,7 @@ played as an RPG character. The ideas are in [docs/product.md](docs/product.md) 
 It's a static web app with no backend. Each partner's data lives in their own
 [atproto](https://atproto.com) account, inside a private [space](https://atproto.com/guides/spaces) the two share.
 
-**So far:** sign in, create a party, invite a partner by handle, see each other's cards, and
+**So far:** sign in, start a table, invite a partner by handle, see each other's cards, and
 get a loadout: which card to use where.
 
 **Next:** the character quiz, points and goals, then opt-in
@@ -30,7 +30,7 @@ profile to be the other partner. Everything in the local network is lost when it
 
 ```sh
 npm run check   # lint, unit tests, types and build
-npm run e2e     # two people form a party, in real browsers
+npm run e2e     # two people share a table, in real browsers
 ```
 
 `npm run e2e` needs a **freshly started** devnet and `dev:local` running. The first time, also run
@@ -45,7 +45,7 @@ types, and data saved under one name doesn't carry over to another. It should be
 reversed: `dnd.example.com` becomes `com.example.dnd`.
 
 Then publish the data types. Sign-in works without this, but the approval screen shows a raw name instead of
-"Dungeons & Decisions party", and other apps can't look the types up.
+"Hearth & Hoard table", and other apps can't look the types up.
 
 1. Add a DNS TXT record at `_lexicon.dnd.example.com` with `did=<the DID of the account that will publish>`.
 2. Run `npm run lexicons`, then publish the files in `.lexicons/` from that account, for example with

@@ -33,7 +33,7 @@ async function signIn(page, handle) {
 
 async function enterName(page, name) {
   await page.getByLabel('Your name').fill(name)
-  await page.getByRole('button', { name: 'Enter the party' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
 }
 
 async function addCard(page, { name, issuer, everyday, dining }) {
@@ -65,31 +65,31 @@ const bob = await person('bob')
 let link = ''
 
 try {
-  await step('Alice signs in, creates a party and adds a card', async () => {
+  await step('Alice signs in, starts a table and adds a card', async () => {
     await alice.goto(APP)
     await shoot(alice, 'sign-in')
     await signIn(alice, 'alice.test')
-    await alice.getByRole('button', { name: 'Create a party' }).click()
+    await alice.getByRole('button', { name: 'Start a table' }).click()
     await enterName(alice, 'Alice')
     await addCard(alice, { name: 'Gold', issuer: 'Amex', everyday: '1', dining: '4' })
   })
 
-  await step('Bob cannot open the party before he is invited', async () => {
+  await step('Bob cannot open the table before he is invited', async () => {
     const did = await alice.evaluate(() => localStorage.getItem('@@atproto/oauth-client-browser(sub)'))
     const { default: config } = await import('../app.config.json', { with: { type: 'json' } })
     link = `${APP}?${new URLSearchParams({ join: `at:space/${did}/${config.nsid}.party/self` })}`
     await bob.goto(link)
     await signIn(bob, 'bob.test2')
     await bob.getByText('@alice.test').waitFor()
-    await bob.getByRole('button', { name: 'Join the party' }).click()
-    await bob.getByText("You can't open this party").waitFor()
+    await bob.getByRole('button', { name: 'Join the table' }).click()
+    await bob.getByText("You can't open this table").waitFor()
   })
 
   await step('Alice invites Bob, who joins and sees her card', async () => {
     await alice.getByLabel('Their handle').fill('bob.test2')
     await alice.getByRole('button', { name: 'Invite', exact: true }).click()
     assert.equal(await alice.getByLabel('Invite link').inputValue(), link)
-    await bob.getByRole('button', { name: 'Join the party' }).click()
+    await bob.getByRole('button', { name: 'Join the table' }).click()
     await enterName(bob, 'Bob')
     await seesCard(bob, 'Gold')
   })
@@ -113,13 +113,15 @@ try {
     await picks(bob, /^Dining Gold Alice's 4x$/)
     await picks(alice, /^Everything else Freedom Bob's 1.5x$/)
     await picks(bob, /^Everything else Freedom Yours 1.5x$/)
+    await alice.getByText("Dinner tonight? Use your Gold. It earns 4x.").waitFor()
+    await bob.getByText("Dinner tonight? Use Alice's Gold. It earns 4x.").waitFor()
     await alice.getByLabel('Keep it simple').check()
     await shoot(alice, 'loadout')
     await alice.reload()
     assert(await alice.getByLabel('Keep it simple').isChecked())
   })
 
-  await step('Bob finds the party again after a reload', async () => {
+  await step('Bob finds the table again after a reload', async () => {
     await bob.goto(APP)
     await seesCard(bob, 'Gold')
     await seesCard(bob, 'Freedom')
@@ -139,13 +141,13 @@ try {
     assert.equal(await alice.getByRole('heading', { name: 'Freedom', exact: true }).count(), 0)
     // A tab that's already open keeps its read credential until it expires.
     await bob.goto(APP)
-    await bob.getByText("You can't open this party").waitFor()
+    await bob.getByText("You can't open this table").waitFor()
     assert.equal(await bob.getByRole('heading', { name: 'Gold', exact: true }).count(), 0)
   })
 
-  await step('Bob can start a party of his own', async () => {
-    await bob.getByRole('button', { name: 'Choose another party' }).click()
-    await bob.getByRole('button', { name: 'Create a party' }).click()
+  await step('Bob can start a table of his own', async () => {
+    await bob.getByRole('button', { name: 'Choose another table' }).click()
+    await bob.getByRole('button', { name: 'Start a table' }).click()
     await enterName(bob, 'Bob')
     await bob.getByText('No cards yet.').waitFor()
   })
