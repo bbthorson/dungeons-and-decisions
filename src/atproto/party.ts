@@ -9,7 +9,7 @@ import {
 } from '@atproto/lex-space'
 import type { DidString, SpaceRefString } from '@atproto/syntax'
 import { METHOD_VERSION, type Result } from '../domain/model'
-import { card, character, member, party } from '../lexicons'
+import { card, character, contribution, goal, member, note, party } from '../lexicons'
 import { type User, resolveAccount, spaces } from './auth'
 import { partyOwner } from './invite'
 
@@ -20,7 +20,10 @@ import { partyOwner } from './invite'
 
 export type PartyClient = SpaceClient<typeof party.main>
 export type NewCard = Omit<card.Main, '$type' | 'createdAt'>
-export type PartyCard = card.Main & { rkey: string }
+export type PartyCard = Saved<card.Main>
+export type NewGoal = Omit<goal.Main, '$type' | 'createdAt'>
+export type NewContribution = Omit<contribution.Main, '$type' | 'createdAt'>
+type Saved<T> = T & { rkey: string }
 export type Partner = {
   did: DidString
   handle: string | null
@@ -31,6 +34,9 @@ export type Partner = {
   /** Null until they've taken the quiz. */
   result: Result | null
   resultAt: string | null
+  goals: Saved<goal.Main>[]
+  contributions: Saved<contribution.Main>[]
+  notes: Saved<note.Main>[]
   /** Set when their account couldn't be read; the rest of the party still loads. */
   error: unknown
 }
@@ -69,26 +75,63 @@ export async function readParty(space: PartyClient): Promise<Partner[]> {
 }
 
 async function readPartner(space: PartyClient, did: DidString): Promise<Partner> {
-  const partner: Partner = { did, handle: null, displayName: null, joinedAt: null, cards: [], result: null, resultAt: null, error: null }
+  const partner: Partner = {
+    did,
+    handle: null,
+    displayName: null,
+    joinedAt: null,
+    cards: [],
+    result: null,
+    resultAt: null,
+    goals: [],
+    contributions: [],
+    notes: [],
+    error: null,
+  }
   const identity = resolveAccount(did).catch(() => null)
   // Our own records come from our own account. Naming ourselves as `repo` would
   // need a repo that doesn't exist until our first write.
   const options = did === space.did ? {} : { repo: did }
+  // Each kind on its own, so they load side by side.
+  const readers = [
+    async () => {
+      for await (const record of space.listAll(member.$nsid, options)) {
+        if (!record.valid) continue
+        partner.displayName = record.value.displayName
+        partner.joinedAt = record.value.createdAt
+      }
+    },
+    async () => {
+      for await (const record of space.listAll(character.$nsid, options)) {
+        if (!record.valid) continue
+        const { spending, planning, cards, createdAt } = record.value
+        partner.result = { spending, planning, cards }
+        partner.resultAt = createdAt
+      }
+    },
+    async () => {
+      for await (const record of space.listAll(card.$nsid, options)) {
+        if (record.valid) partner.cards.push({ ...record.value, rkey: record.rkey })
+      }
+    },
+    async () => {
+      for await (const record of space.listAll(goal.$nsid, options)) {
+        if (record.valid) partner.goals.push({ ...record.value, rkey: record.rkey })
+      }
+    },
+    async () => {
+      for await (const record of space.listAll(contribution.$nsid, options)) {
+        if (record.valid) partner.contributions.push({ ...record.value, rkey: record.rkey })
+      }
+    },
+    async () => {
+      for await (const record of space.listAll(note.$nsid, options)) {
+        if (record.valid) partner.notes.push({ ...record.value, rkey: record.rkey })
+      }
+    },
+  ]
   try {
-    for await (const record of space.listAll(member.$nsid, options)) {
-      if (!record.valid) continue
-      partner.displayName = record.value.displayName
-      partner.joinedAt = record.value.createdAt
-    }
-    for await (const record of space.listAll(card.$nsid, options)) {
-      if (record.valid) partner.cards.push({ ...record.value, rkey: record.rkey })
-    }
-    for await (const record of space.listAll(character.$nsid, options)) {
-      if (!record.valid) continue
-      const { spending, planning, cards, createdAt } = record.value
-      partner.result = { spending, planning, cards }
-      partner.resultAt = createdAt
-    }
+    await Promise.all(readers.map((read) => read()))
   } catch (error) {
     partner.error = error
   }
@@ -113,6 +156,34 @@ export async function addCard(space: PartyClient, input: NewCard): Promise<void>
 
 export async function removeCard(space: PartyClient, rkey: string): Promise<void> {
   await space.delete(card.$nsid, { rkey })
+}
+
+export async function addGoal(space: PartyClient, input: NewGoal): Promise<void> {
+  await space.create(goal.$build({ ...input, createdAt: currentDatetimeString() }))
+}
+
+/** Takes your own contributions with it. Your partner's stay in their account, but no longer count toward anything. */
+export async function removeGoal(space: PartyClient, rkey: string, contributions: string[]): Promise<void> {
+  await space.applyWrites((op) => [
+    op.delete(goal.$nsid, { rkey }),
+    ...contributions.map((each) => op.delete(contribution.$nsid, { rkey: each })),
+  ])
+}
+
+export async function addContribution(space: PartyClient, input: NewContribution): Promise<void> {
+  await space.create(contribution.$build({ ...input, createdAt: currentDatetimeString() }))
+}
+
+export async function removeContribution(space: PartyClient, rkey: string): Promise<void> {
+  await space.delete(contribution.$nsid, { rkey })
+}
+
+export async function addNote(space: PartyClient, text: string): Promise<void> {
+  await space.create(note.$build({ text, createdAt: currentDatetimeString() }))
+}
+
+export async function removeNote(space: PartyClient, rkey: string): Promise<void> {
+  await space.delete(note.$nsid, { rkey })
 }
 
 /** Accounts the owner has let in. Only the owner can ask. */

@@ -43,7 +43,8 @@ People see "table". Code and data types say `party`.
 - Spaces are private but **not encrypted**. Never add a field for card numbers, account numbers or credentials.
 - Everything on rpg.actor is public. Publishing there must be opt-in, and must leave out anything financial, including
   a character's origin (`ORIGINS` reveals credit history and business ownership).
-- atproto has no decimals. Rates are integers in hundredths (`src/domain/rates.ts`).
+- atproto has no decimals. Rates are integers in hundredths (`src/domain/rates.ts`), and money is in cents (`src/domain/money.ts`).
+- A contribution names its goal by owner and key, and outlives it if the partner removes the goal. `tallyGoals` skips those.
 - Once a lexicon is published it can only change in compatible ways: add optional fields, don't rename or remove.
 - `src/domain/characters.ts` is the writing for classes and tables. `ORIGINS` is left from the old app.
 - `src/domain/model.ts` is the quiz and its scoring. Read `docs/model.md` before changing it. The questions are

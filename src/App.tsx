@@ -116,8 +116,8 @@ function ApproveAgain({ user, invite }: { user: User; invite: SpaceRefString | n
   return (
     <Panel title="One more approval">
       <p>
-        Hearth &amp; Hoard can now keep each person's character at your table. That's a new kind of record, so your account
-        needs you to approve the app again. Your cards stay where they are.
+        Your table can now hold savings goals, what you've each put toward them, and notes to each other. Those are new kinds
+        of records, so your account needs you to approve the app again. Everything you've added stays where it is.
       </p>
       <ErrorNote error={error} />
       <Button disabled={busy} onClick={() => run(() => signIn(user.did, returnTo))}>

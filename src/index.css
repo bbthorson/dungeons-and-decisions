@@ -72,6 +72,19 @@
       }
     }
   }
+  /* Firefox colors the bar itself; the others need their parts named. */
+  .goal-progress {
+    @apply bg-plaster text-wine block h-3.5 w-full appearance-none overflow-hidden rounded-full border-0;
+    &::-webkit-progress-bar {
+      @apply bg-plaster;
+    }
+    &::-webkit-progress-value {
+      @apply bg-wine;
+    }
+    &::-moz-progress-bar {
+      @apply bg-wine;
+    }
+  }
   .menu-tabs {
     @apply flex h-14 shrink-0;
   }

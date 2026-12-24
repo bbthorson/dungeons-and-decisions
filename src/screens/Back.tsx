@@ -8,7 +8,8 @@ export function BackPrivacy() {
       <h2 className="text-center text-3xl">The small print</h2>
       <Panel title="Privacy">
         <p>
-          <strong>What you add is kept in your own account,</strong> not with us. We don't have a server that stores it.
+          <strong>What you add is kept in your own account,</strong> not with us: your name, cards, character, goals, what
+          you've put toward them, and notes. We don't have a server that stores it.
         </p>
         <p>
           <strong>Your partner can read it.</strong> Nobody but you can change it. If one of you is removed from the
@@ -40,10 +41,10 @@ export function BackPrivacy() {
 const QUESTIONS: [question: string, answer: ReactNode][] = [
   [
     'What is this?',
-    'A private place for two people to see which card to use, and to learn how each other thinks about money.',
+    'A private place for two people to see which card to use, save for things together, and learn how each other thinks about money.',
   ],
   ['Why do I need a Bluesky account?', "It's where your things are kept. Any account on the Atmosphere network works."],
-  ['Do you connect to our banks?', 'No. You type in what you want to share.'],
+  ['Do you connect to our banks?', "No. You type in what you want to share. Goals are only a tally: we can't see or move your money."],
   [
     'Can my partner see my quiz answers?',
     "No. They see your character, how you spend and plan, and how many cards you'd juggle.",

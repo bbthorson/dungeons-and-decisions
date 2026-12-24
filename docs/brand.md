@@ -33,7 +33,7 @@ Warm, observant, brief. Fond of both of you. Says "I" sparingly, and "you two" w
 
 1. **The money fact comes in plain words.** The flavor goes around it, never in place of it.
 2. **Never take sides** between partners, or suggest one is the problem.
-3. **Never judge spending.** No scolding for spending, no praise for going without.
+3. **Never judge spending.** No scolding for spending, no praise for going without. Never say a goal is behind, or compare who's put in more.
 4. **One flourish per screen.** Buttons, labels and settings are plain.
 5. **Errors, privacy and permissions are plain.** Say what happened and what to do. Never claim nothing was lost unless we know.
 6. **No costume.** No "thee", "huzzah" or "brave adventurer", and no dice jokes.
@@ -109,7 +109,7 @@ The whole app is one trifold menu, and every new thing belongs on one of its six
 
 | | Left | Middle | Right |
 |---|---|---|---|
-| **Inside** | You: character, cards, partner, sign out | Your table: which card, advice, and the quiz while you take it | Lately: what you've each done |
+| **Inside** | You: character, cards, partner, sign out | Your table: goals, which card, advice, and the quiz while you take it | Lately: notes, and what you've each done |
 | **Outside** | Ask the keeper (questions) | The small print (privacy, terms) | The cover |
 
 - **The cover is the front door.** Signing in, joining and choosing a table all happen there. It opens once there's a table.

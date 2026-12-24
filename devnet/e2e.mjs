@@ -87,6 +87,12 @@ async function takeQuiz(page, { start = 'Take the quiz', spending, planning, car
   await page.getByRole('button', { name: 'Done' }).click()
 }
 
+async function addToGoal(page, amount) {
+  if (!(await page.getByLabel('How much?').isVisible())) await page.getByText('Add to it').click()
+  await page.getByLabel('How much?').fill(amount)
+  await page.getByRole('button', { name: 'Add it' }).click()
+}
+
 const seesCard = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor()
 const picks = (page, row) => page.getByRole('row', { name: row }).waitFor()
 const checkForUpdates = (page) => page.getByRole('button', { name: 'Check for updates' }).click()
@@ -203,13 +209,52 @@ try {
     await bob.getByRole('heading', { name: 'The Quiet Corner' }).waitFor()
   })
 
-  await step('Someone who signed in before the quiz existed approves the app again', async () => {
+  await step('They save for a goal together', async () => {
+    await alice.getByText('Start a goal').click()
+    await alice.getByLabel("What's it for?").fill('Lisbon in May')
+    await alice.getByLabel('How much do you need?').fill('lots')
+    await alice.getByRole('button', { name: 'Start it' }).click()
+    await alice.getByText('Enter an amount in dollars').waitFor()
+    await alice.getByLabel('How much do you need?').fill('$3,000')
+    const nextYear = new Date().getFullYear() + 1
+    await alice.getByLabel('By when?').fill(`${nextYear}-12-28`)
+    await alice.getByRole('button', { name: 'Start it' }).click()
+    await alice.getByText(`By December 28, ${nextYear}.`).waitFor()
+    await addToGoal(alice, '200')
+    await alice.getByText('$200 of $3,000').waitFor()
+    await checkForUpdates(bob)
+    await addToGoal(bob, '60.50')
+    await bob.getByText('$260.50 of $3,000').waitFor()
+    await bob.getByText('You $60.50').waitFor()
+    // Only Alice can remove what's hers.
+    await bob.getByText("What's gone in").click()
+    assert.equal(await bob.getByRole('button', { name: /^Remove your/ }).count(), 1)
+    assert.equal(await bob.getByRole('button', { name: 'Remove Lisbon in May' }).count(), 0)
+    await checkForUpdates(alice)
+    await alice.getByText('Bob put $60.50 toward Lisbon in May').waitFor()
+    await alice.getByRole('button', { name: 'Table', exact: true }).click()
+    await alice.waitForFunction(() => document.querySelector('[aria-current=true]')?.textContent === 'Table')
+    await shoot(alice, 'goal')
+  })
+
+  await step('They leave each other notes', async () => {
+    await bob.getByLabel('Leave a note').fill('Found flights!\n$420 each')
+    await bob.getByRole('button', { name: 'Leave it' }).click()
+    await bob.getByRole('button', { name: /^Remove your note/ }).waitFor()
+    await checkForUpdates(alice)
+    await alice.getByText('Found flights!').waitFor()
+    assert.equal(await alice.getByRole('button', { name: /^Remove your note/ }).count(), 0)
+    await alice.waitForTimeout(300)
+    await shoot(alice, 'notes')
+  })
+
+  await step('Someone who signed in before goals existed approves the app again', async () => {
     const page = await person('alice, earlier', DESKTOP)
     const metadata = '**/src/atproto/client-metadata.ts*'
     await page.route(metadata, async (route) => {
       const response = await route.fetch()
       const body = await response.text()
-      const older = body.replace(/,\s*`\$\{nsid\}\.character`/, '')
+      const older = body.replace(/,\s*["']goal["'],\s*["']contribution["'],\s*["']note["']/, '')
       assert.notEqual(older, body)
       // Not cached, so the reload below gets today's version.
       await route.fulfill({ contentType: 'text/javascript', headers: { 'cache-control': 'no-store' }, body: older })
@@ -258,6 +303,22 @@ try {
     await bob.goto(APP)
     await seesCard(bob, 'Gold')
     await seesCard(bob, 'Freedom')
+  })
+
+  await step('Alice finishes the goal, then removes it for both', async () => {
+    await addToGoal(alice, '2,739.50')
+    await alice.getByText("That's Lisbon in May paid for.").waitFor()
+    await shoot(alice, 'goal-reached')
+    await alice.getByText("What's gone in").click()
+    await alice.getByRole('button', { name: 'Remove Lisbon in May' }).click()
+    await alice.getByRole('button', { name: 'Remove the goal' }).click()
+    await alice.getByText('What are you two saving for?').waitFor()
+    await checkForUpdates(bob)
+    await bob.getByText('What are you two saving for?').waitFor()
+    // Bob's own contribution is still in his account, but isn't shown.
+    assert.equal(await bob.getByText('toward Lisbon in May').count(), 0)
+    await bob.getByRole('button', { name: /^Remove your note/ }).click()
+    await bob.getByText('Found flights!').waitFor({ state: 'detached' })
   })
 
   await step('Alice removes her own card, and it goes for Bob too', async () => {

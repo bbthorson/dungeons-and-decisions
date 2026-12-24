@@ -1,0 +1,31 @@
+{
+  "lexicon": 1,
+  "id": "{{nsid}}.goal",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Something the couple is saving for. Only its author can remove it. Progress is the sum of both partners' contributions.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["name", "target", "createdAt"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxGraphemes": 80, "maxLength": 800 },
+          "target": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000000,
+            "description": "In cents, because atproto has no decimals: 300000 is $3,000."
+          },
+          "by": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 10,
+            "description": "The day they'd like it by, as YYYY-MM-DD, in no particular time zone."
+          },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

@@ -18,7 +18,7 @@ export function SignIn({ invite }: { invite: SpaceRefString | null }) {
         </div>
       ) : (
         <p className="text-center text-balance">
-          Which card to use tonight, and what you're each like with money. Come in, you two.
+          Which card to use tonight, what you're saving for, and what you're each like with money. Come in, you two.
         </p>
       )}
       <form

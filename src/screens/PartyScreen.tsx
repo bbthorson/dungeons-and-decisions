@@ -21,6 +21,7 @@ import { Menu, goTo } from '../Menu'
 import { Button, Details, ErrorNote, Field, Panel, lostAccess, useAction } from '../ui'
 import { AddCard } from './AddCard'
 import { Character, CharacterDetails, QuizInvitation, TableAdvice, tableOf } from './Characters'
+import { Goals } from './Goals'
 import { Lately } from './Lately'
 import { Loadout } from './Loadout'
 import { Quiz } from './Quiz'
@@ -158,6 +159,7 @@ export function PartyScreen({ user, uri, unfold, onLeave, signOut }: Props) {
     <>
       <h2 className="text-center text-3xl">{results ? tableOf(results).name : 'Your table'}</h2>
       <ErrorNote error={error} />
+      <Goals partners={view.partners} me={user.did} space={space} onChange={refresh} />
       <Loadout
         partners={view.partners}
         me={user.did}
@@ -186,7 +188,14 @@ export function PartyScreen({ user, uri, unfold, onLeave, signOut }: Props) {
 
   const lately = (
     <>
-      <Lately partners={view.partners} me={user.did} owner={partyOwner(uri)} showClasses={Boolean(me?.result)} />
+      <Lately
+        partners={view.partners}
+        me={user.did}
+        owner={partyOwner(uri)}
+        showClasses={Boolean(me?.result)}
+        space={space}
+        onChange={refresh}
+      />
       <Button quiet disabled={busy} onClick={refresh}>
         {busy ? 'Checking…' : 'Check for updates'}
       </Button>

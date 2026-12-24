@@ -8,10 +8,10 @@ It's a static web app with no backend. Each partner's data lives in their own
 [atproto](https://atproto.com) account, inside a private [space](https://atproto.com/guides/spaces) the two share.
 
 **So far:** sign in, start a table, invite a partner by handle, see each other's cards, and
-get a loadout: which card to use where. A short quiz gives each person a character, and the couple a table.
+get a loadout: which card to use where. A short quiz gives each person a character, and the couple a table. They can save toward goals together, and leave each other notes.
 It's laid out as a folded tavern menu.
 
-**Next:** savings goals and points, then opt-in
+**Next:** points, then opt-in
 publishing to [rpg.actor](https://rpg.actor).
 
 ## Run it
