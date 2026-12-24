@@ -34,6 +34,8 @@ way unless a feature truly can't work without a server (reminders, for example).
 
 ## Rules
 
+- The app is becoming **Hearth & Hoard**. Read `docs/brand.md` before writing words people will see or styling a screen.
+  Where `docs/product.md` differs, the brand guide wins.
 - Spaces are private but **not encrypted**. Never add a field for card numbers, account numbers or credentials.
 - Everything on rpg.actor is public. Publishing there must be opt-in, and must leave out anything financial, including
   a character's origin (`ORIGINS` reveals credit history and business ownership).

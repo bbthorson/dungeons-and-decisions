@@ -1,4 +1,4 @@
-/** The writing for characters and parties. See docs/product-guidelines.md for the voice. */
+/** The writing for characters and parties. See docs/brand.md for the voice. */
 
 type Entry = { name: string; tagline: string; description: string }
 

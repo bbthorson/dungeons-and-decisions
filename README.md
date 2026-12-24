@@ -2,7 +2,7 @@
 
 Helps a couple manage their shared finances and rewards, with each person's money habits
 played as an RPG character. The ideas are in [docs/product.md](docs/product.md) and the voice is in
-[docs/product-guidelines.md](docs/product-guidelines.md).
+[docs/brand.md](docs/brand.md).
 
 It's a static web app with no backend. Each partner's data lives in their own
 [atproto](https://atproto.com) account, inside a private [space](https://atproto.com/guides/spaces) the two share.
