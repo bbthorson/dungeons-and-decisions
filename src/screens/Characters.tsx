@@ -16,7 +16,7 @@ export function Characters({ me, partner, onQuiz }: Props) {
   if (!me.result) {
     return (
       <Panel title="Who are you at this table?">
-        <p>Eleven questions in three short parts. You'll learn something after each. There are no wrong answers, only regulars I haven't met yet.</p>
+        <p>Eight questions in three short parts. You'll learn something after each. There are no wrong answers, only regulars I haven't met yet.</p>
         {partner?.result && <p>{nameOf(partner)} has a character already. You'll see it once you have yours.</p>}
         <Button onClick={onQuiz}>Take the quiz</Button>
       </Panel>

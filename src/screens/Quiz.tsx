@@ -7,7 +7,6 @@ import {
   PLANNING_QUESTIONS,
   type Result,
   SPENDING_QUESTIONS,
-  type ScaleQuestion,
   planningScore,
   spendingScore,
   toPlanning,
@@ -15,7 +14,7 @@ import {
   toSpending,
 } from '../domain/model'
 import { nameOf } from '../domain/names'
-import { SIMPLICITY, SIMPLICITY_KEYS } from '../domain/simplicity'
+import type { Simplicity } from '../domain/simplicity'
 import { Button, ErrorNote, Panel, useAction } from '../ui'
 import { Character, Table } from './Characters'
 
@@ -27,15 +26,11 @@ const TITLES: Record<Part, string> = {
   cards: 'Part 3 of 3: Cards',
 }
 
-/** The questions in their published order. The second and third share one passage, so they stay together. */
-const PAGES: { part: Part; numbers: string; questions: readonly ScaleQuestion[] }[] = [
-  { part: 'spending', numbers: 'Question 1', questions: SPENDING_QUESTIONS.slice(0, 1) },
-  { part: 'spending', numbers: 'Questions 2 and 3', questions: SPENDING_QUESTIONS.slice(1, 3) },
-  { part: 'spending', numbers: 'Question 4', questions: SPENDING_QUESTIONS.slice(3) },
-  { part: 'planning', numbers: 'Questions 5 and 6', questions: PLANNING_QUESTIONS.slice(0, 2) },
-  { part: 'planning', numbers: 'Questions 7 and 8', questions: PLANNING_QUESTIONS.slice(2, 4) },
-  { part: 'planning', numbers: 'Questions 9 and 10', questions: PLANNING_QUESTIONS.slice(4) },
-  { part: 'cards', numbers: 'Question 11', questions: [] },
+/** One question a page. */
+const PAGES = [
+  ...SPENDING_QUESTIONS.map((question) => ({ part: 'spending' as const, question })),
+  ...PLANNING_QUESTIONS.map((question) => ({ part: 'planning' as const, question })),
+  { part: 'cards' as const, question: CARDS_QUESTION },
 ]
 
 type Props = { partner: Partner | undefined; onSave: (result: Result) => Promise<unknown>; onClose: () => void }
@@ -48,8 +43,7 @@ export function Quiz({ partner, onSave, onClose }: Props) {
   const [revealing, setRevealing] = useState(false)
   const { busy, error, run } = useAction()
   const top = useRef<HTMLDivElement>(null)
-  const { part, numbers, questions } = PAGES[index]!
-  // Once a part is revealed there's no going back into it, so nobody edits their way to a character.
+  const { part, question } = PAGES[index]!
   const startsPart = PAGES[index - 1]?.part !== part
   const endsPart = PAGES[index + 1]?.part !== part
 
@@ -63,16 +57,34 @@ export function Quiz({ partner, onSave, onClose }: Props) {
     setIndex(index + 1)
   }
 
-  // Every question is required, and scoring refuses anything missing.
-  const complete = answers as Answers
+  // Picking a choice answers the page and moves on, so by each reveal its part is complete.
+  function pick(value: number | Simplicity) {
+    const answered = { ...answers, [question.id]: value }
+    setAnswers(answered)
+    if (!endsPart) next()
+    else if (part !== 'cards') setRevealing(true)
+    else
+      void run(async () => {
+        await onSave(toResult(answered as Answers))
+        setRevealing(true)
+      })
+  }
 
   let content: ReactNode
   if (revealing) {
     content = (
-      <Reveal part={part} answers={complete} partner={partner}>
-        <Button onClick={part === 'cards' ? onClose : next}>
-          {part === 'spending' ? 'On to planning' : part === 'planning' ? 'One question left' : 'Done'}
-        </Button>
+      <Reveal part={part} answers={answers as Answers} partner={partner}>
+        <div className="flex items-center gap-4">
+          <Button onClick={part === 'cards' ? onClose : next}>
+            {part === 'spending' ? 'On to planning' : part === 'planning' ? 'One question left' : 'Done'}
+          </Button>
+          {/* One tap ends a part, so leave a way back from the wrong one. The last part is already saved. */}
+          {part !== 'cards' && (
+            <Button quiet onClick={() => setRevealing(false)}>
+              Back
+            </Button>
+          )}
+        </div>
       </Reveal>
     )
   } else {
@@ -85,60 +97,29 @@ export function Quiz({ partner, onSave, onClose }: Props) {
             partway, you'll start again next time.
           </p>
         )}
-        <p className="text-smoke text-sm">{numbers} of 11</p>
-        <form
-          // A new form for each page, so the browser checks only what's on screen.
-          key={index}
-          className="space-y-8"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!endsPart) next()
-            else if (part !== 'cards') setRevealing(true)
-            else
-              void run(async () => {
-                await onSave(toResult(complete))
-                setRevealing(true)
-              })
-          }}
-        >
-          {questions.map((question) => (
-            <Scale
-              key={question.id}
-              question={question}
-              value={answers[question.id]}
-              onChange={(value) => setAnswers({ ...answers, [question.id]: value })}
-            />
+        <p className="text-smoke text-sm">
+          Question {index + 1} of {PAGES.length}
+        </p>
+        {/* New buttons for each question, so none keeps the last one's focus. */}
+        <fieldset key={question.id} disabled={busy} className="space-y-3">
+          <legend className="font-display mb-4 text-xl font-medium italic">{question.text}</legend>
+          {question.choices.map(({ text, value }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={answers[question.id] === value}
+              className="border-clay hover:border-wine aria-pressed:bg-wine aria-pressed:text-linen block w-full cursor-pointer rounded-lg border bg-white px-4 py-3 text-left disabled:cursor-wait disabled:opacity-60"
+              onClick={() => pick(value)}
+            >
+              {text}
+            </button>
           ))}
-          {part === 'cards' && (
-            <fieldset className="space-y-3">
-              <legend className="font-bold">{CARDS_QUESTION}</legend>
-              {SIMPLICITY_KEYS.map((key) => (
-                <label key={key} className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="cards"
-                    required
-                    className="accent-wine"
-                    checked={answers.cards === key}
-                    onChange={() => setAnswers({ ...answers, cards: key })}
-                  />
-                  <span>
-                    {SIMPLICITY[key].label} <span className="text-smoke text-sm">({SIMPLICITY[key].detail})</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          )}
-          <ErrorNote error={error} />
-          <div className="flex items-center gap-4">
-            <Button type="submit" disabled={busy}>
-              {busy ? 'Saving…' : endsPart ? 'See what that says' : 'Next'}
-            </Button>
-            <Button quiet disabled={busy} onClick={() => (startsPart ? onClose() : setIndex(index - 1))}>
-              {!startsPart ? 'Back' : index === 0 ? 'Not now' : 'Stop here'}
-            </Button>
-          </div>
-        </form>
+        </fieldset>
+        <ErrorNote error={error} />
+        {busy && <p role="status">Saving…</p>}
+        <Button quiet disabled={busy} onClick={() => (startsPart ? onClose() : setIndex(index - 1))}>
+          {!startsPart ? 'Back' : index === 0 ? 'Not now' : 'Stop here'}
+        </Button>
       </Panel>
     )
   }
@@ -201,44 +182,5 @@ function Heard({ title, description, children }: { title: string; description: s
       <p>{description}</p>
       {children}
     </Panel>
-  )
-}
-
-type ScaleProps = { question: ScaleQuestion; value: number | undefined; onChange: (value: number) => void }
-
-function Scale({ question: { id, intro, text, max, labels }, value, onChange }: ScaleProps) {
-  const numbers = Array.from({ length: max }, (_, index) => index + 1)
-  return (
-    <div className="space-y-3">
-      {intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      <fieldset>
-        <legend className="font-bold">{text}</legend>
-        <div className="mt-2 flex gap-1">
-          {numbers.map((number) => (
-            <label
-              key={number}
-              className="border-clay has-checked:bg-wine has-checked:text-linen has-focus-visible:outline-wine relative flex-1 cursor-pointer rounded-lg border bg-white py-2 text-center outline-offset-2 has-focus-visible:outline-2"
-            >
-              <input
-                type="radio"
-                name={id}
-                required
-                className="absolute inset-0 cursor-pointer opacity-0"
-                aria-label={labels[number] ? `${number}, ${labels[number]}` : String(number)}
-                checked={value === number}
-                onChange={() => onChange(number)}
-              />
-              {number}
-            </label>
-          ))}
-        </div>
-        <p className="text-smoke mt-2 text-sm">
-          {numbers
-            .filter((number) => labels[number])
-            .map((number) => `${number}\u00a0=\u00a0${labels[number]}`)
-            .join(' · ')}
-        </p>
-      </fieldset>
-    </div>
   )
 }

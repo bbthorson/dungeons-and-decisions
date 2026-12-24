@@ -1,124 +1,113 @@
 /**
  * The money personality model: what we ask, and how answers become a character.
- * The evidence, and what we can and can't claim, are in docs/model.md.
- *
- * Questions 1 to 10 are published scales. Their wording and scoring are only
- * tested as they stand, so don't reword, reorder or drop any.
+ * The questions are ours, inspired by research but untested. docs/model.md says
+ * what they're after and what we can and can't claim.
  */
 import type { CLASSES, PLANNERS, TABLES } from './characters'
 import { SIMPLICITY, type Simplicity } from './simplicity'
 
 /** Change this whenever a question, a formula or a cutoff changes. */
-export const METHOD_VERSION = 1
+export const METHOD_VERSION = 2
 
 export type ClassKey = keyof typeof CLASSES
 /** How spending feels. */
 export type Spending = 'hard' | 'between' | 'easy'
 export type Planning = 'ahead' | 'byEar'
 
-/** A question answered with a whole number from 1 to `max`. */
-type Scale = {
+type Question<Value> = {
   id: string
-  /** Read before the question. */
-  intro?: readonly string[]
   text: string
-  max: number
-  /** What the numbers mean. Numbers left out have no label. */
-  labels: Readonly<Record<number, string>>
+  /** In the order shown, which changes between questions so one position never means one type. */
+  choices: readonly { text: string; value: Value }[]
 }
 
-const FREQUENCY = { 1: 'Never', 2: 'Rarely', 3: 'Sometimes', 4: 'Often', 5: 'Always' }
-const AGREEMENT = { 1: 'Strongly disagree', 6: 'Strongly agree' }
-
-/** The Spendthrift-Tightwad scale: Rick, Cryder & Loewenstein (2008), appendix. */
+/** 0 when spending is hard, 2 when it's easy. */
 export const SPENDING_QUESTIONS = [
   {
-    id: 'fitsBetter',
-    text: 'Which of the following descriptions fits you better?',
-    max: 11,
-    labels: {
-      1: 'Tightwad (difficulty spending money)',
-      6: 'About the same or neither',
-      11: 'Spendthrift (difficulty controlling spending)',
-    },
-  },
-  {
-    id: 'troubleLimiting',
-    intro: [
-      'Some people have trouble limiting their spending: they often spend money—for example on clothes, meals, vacations, phone calls—when they would do better not to.',
-      "Other people have trouble spending money. Perhaps because spending money makes them anxious, they often don't spend money on things they should spend it on.",
+    id: 'coat',
+    text: "You've found a coat you love. You need one, it fits, and you can afford it. What happens next?",
+    choices: [
+      { text: 'I go home to think about it, and I may never go back.', value: 0 },
+      { text: 'I check the price is fair, then buy it.', value: 1 },
+      { text: 'I wear it out of the shop.', value: 2 },
     ],
-    text: 'How well does the first description fit you? That is, do you have trouble limiting your spending?',
-    max: 5,
-    labels: FREQUENCY,
   },
   {
-    id: 'troubleSpending',
-    text: 'How well does the second description fit you? That is, do you have trouble spending money?',
-    max: 5,
-    labels: FREQUENCY,
-  },
-  {
-    id: 'shoppers',
-    intro: [
-      'Following is a scenario describing the behavior of two shoppers. After reading about each shopper, please answer the question that follows.',
-      "Mr. A is accompanying a good friend who is on a shopping spree at a local mall. When they enter a large department store, Mr. A sees that the store has a “one-day-only-sale” where everything is priced 10-60% off. He realizes he doesn't need anything, yet can't resist and ends up spending almost $100 on stuff.",
-      'Mr. B is accompanying a good friend who is on a shopping spree at a local mall. When they enter a large department store, Mr. B sees that the store has a “one-day-only-sale” where everything is priced 10-60% off. He figures he can get great deals on many items that he needs, yet the thought of spending the money keeps him from buying the stuff.',
+    id: 'dinner',
+    text: 'It was a lovely dinner, and here comes your share of the bill. What do you feel?',
+    choices: [
+      { text: 'Not much. It was a lovely dinner.', value: 2 },
+      { text: "A small wince, then it's gone.", value: 1 },
+      { text: "I'm still adding it up on the way home.", value: 0 },
     ],
-    text: 'In terms of your own behavior, who are you more similar to, Mr. A or Mr. B?',
-    max: 5,
-    labels: { 1: 'Mr. A', 3: 'About the same or neither', 5: 'Mr. B' },
   },
-] as const satisfies readonly Scale[]
+  {
+    id: 'lookingBack',
+    text: 'Which do you catch yourself saying more often?',
+    choices: [
+      { text: '“I should have just bought it.”', value: 0 },
+      { text: 'Neither one, really.', value: 1 },
+      { text: '“I didn\'t need to buy that.”', value: 2 },
+    ],
+  },
+  {
+    id: 'justForYou',
+    text: "Here's $100. It has to go on something just for you, by Sunday. How does that sound?",
+    choices: [
+      { text: 'Easy. I knew what I wanted before you finished asking.', value: 2 },
+      { text: "Nice. I'll find something.", value: 1 },
+      { text: "Harder than you'd think. Can I save it instead?", value: 0 },
+    ],
+  },
+] as const satisfies readonly Question<number>[]
 
-/** Propensity to Plan for Money, Long Run: Lynch, Netemeyer, Spiller & Zammit (2010), appendix B. */
+/** 0 for taking it as it comes, 3 for planning well ahead. */
 export const PLANNING_QUESTIONS = [
   {
-    id: 'setGoals',
-    text: 'I set financial goals for the next 1–2 months for what I want to achieve with my money.',
-    max: 6,
-    labels: AGREEMENT,
+    id: 'nextMonth',
+    text: "How much of next month's money already has a job to do?",
+    choices: [
+      { text: 'Nearly all of it.', value: 3 },
+      { text: "The bills, and a few things I'm looking forward to.", value: 2 },
+      { text: 'The bills. The rest will sort itself out.', value: 1 },
+      { text: 'Ask me next month.', value: 0 },
+    ],
   },
   {
-    id: 'decideBeforehand',
-    text: 'I decide beforehand how my money will be used in the next 1–2 months.',
-    max: 6,
-    labels: AGREEMENT,
+    id: 'weekendAway',
+    text: "Friends want a weekend away, six weeks from now. You're going. What about the money?",
+    choices: [
+      { text: "I'll see where things stand afterward.", value: 0 },
+      { text: "I'll check the week before.", value: 1 },
+      { text: "I'll make a rough guess now and keep it in mind.", value: 2 },
+      { text: "I'll work out the cost and start setting it aside.", value: 3 },
+    ],
   },
   {
-    id: 'considerSteps',
-    text: 'I actively consider the steps I need to take to stick to my budget in the next 1–2 months.',
-    max: 6,
-    labels: AGREEMENT,
+    id: 'tonight',
+    text: "Suppose we went over next month's money tonight, just you and me. How's that?",
+    choices: [
+      { text: 'Lovely. I like knowing.', value: 3 },
+      { text: "Fine. I'd be glad once it was done.", value: 2 },
+      { text: 'Maybe another night.', value: 1 },
+      { text: "I'd rather wash every mug in the place.", value: 0 },
+    ],
   },
-  {
-    id: 'consultBudget',
-    text: 'I consult my budget to see how much money I have left for the next 1–2 months.',
-    max: 6,
-    labels: AGREEMENT,
-  },
-  {
-    id: 'lookToBudget',
-    text: 'I like to look to my budget for the next 1–2 months in order to get a better view of my spending in the future.',
-    max: 6,
-    labels: AGREEMENT,
-  },
-  {
-    id: 'feelBetter',
-    text: 'It makes me feel better to have my finances planned out in the next 1–2 months.',
-    max: 6,
-    labels: AGREEMENT,
-  },
-] as const satisfies readonly Scale[]
+] as const satisfies readonly Question<number>[]
 
-export type ScaleQuestion = Scale & { id: ScaleId }
+export const CARDS_QUESTION = {
+  id: 'cards',
+  text: 'How many cards would you two happily juggle?',
+  choices: [
+    { text: 'Two at most. Keep it simple.', value: 'simple' },
+    { text: 'Up to four, if they earn their place.', value: 'balanced' },
+    { text: 'As many as it takes. I like getting every last point.', value: 'everyEdge' },
+  ],
+} as const satisfies Question<Simplicity>
 
-/** Ours, not from research. The choices are `SIMPLICITY_KEYS`. */
-export const CARDS_QUESTION = 'Between the two of you, how many cards would you happily juggle?'
-
-export type ScaleId = (typeof SPENDING_QUESTIONS | typeof PLANNING_QUESTIONS)[number]['id']
 type SpendingAnswers = Record<(typeof SPENDING_QUESTIONS)[number]['id'], number>
 type PlanningAnswers = Record<(typeof PLANNING_QUESTIONS)[number]['id'], number>
+/** The value of the choice picked, by question. */
 export type Answers = SpendingAnswers & PlanningAnswers & { cards: Simplicity }
 
 /**
@@ -127,34 +116,30 @@ export type Answers = SpendingAnswers & PlanningAnswers & { cards: Simplicity }
  */
 export type Result = { spending: Spending; planning: Planning; cards: Simplicity }
 
-/** Our invention: the scales are tested, the classes are not. */
 const CLASS_FOR: Record<Spending, Record<Planning, ClassKey>> = {
   hard: { ahead: 'paladin', byEar: 'monk' },
   between: { ahead: 'wizard', byEar: 'bard' },
   easy: { ahead: 'rogue', byEar: 'barbarian' },
 }
 
-/** 4 to 26. Higher means spending comes more easily. */
+/** 0 to 8. Higher means spending comes more easily. */
 export function spendingScore(answers: SpendingAnswers): number {
-  check(SPENDING_QUESTIONS, answers)
-  // The last two are reverse-scored, as published.
-  return answers.fitsBetter + answers.troubleLimiting + (6 - answers.troubleSpending) + (6 - answers.shoppers)
+  return total(SPENDING_QUESTIONS, answers)
 }
 
-/** 6 to 36. Higher means more planning. */
+/** 0 to 9. Higher means more planning. */
 export function planningScore(answers: PlanningAnswers): number {
-  check(PLANNING_QUESTIONS, answers)
-  return PLANNING_QUESTIONS.reduce((sum, { id }) => sum + answers[id], 0)
+  return total(PLANNING_QUESTIONS, answers)
 }
 
-/** The paper's own cutoffs. */
+/** Our own cutoffs: a person who always picks the middle choice is in the middle. */
 export function toSpending(score: number): Spending {
-  return score <= 11 ? 'hard' : score <= 18 ? 'between' : 'easy'
+  return score <= 2 ? 'hard' : score <= 5 ? 'between' : 'easy'
 }
 
-/** The paper has no cutoff. 21 is the middle of the scale. */
+/** Half of the range is 4.5, so nobody lands exactly in the middle. */
 export function toPlanning(score: number): Planning {
-  return score >= 21 ? 'ahead' : 'byEar'
+  return score >= 5 ? 'ahead' : 'byEar'
 }
 
 export function toResult(answers: Answers): Result {
@@ -193,12 +178,15 @@ function tableFor(a: Spending, b: Spending): keyof typeof TABLES {
   return a === 'hard' ? 'quietCorner' : 'longTable'
 }
 
-/** A missing or impossible answer must never quietly become a class. */
-function check<Id extends ScaleId>(questions: readonly { id: Id; max: number }[], answers: Record<Id, number>): void {
-  for (const { id, max } of questions) {
-    const answer = answers[id]
-    if (!Number.isInteger(answer) || answer < 1 || answer > max) {
-      throw new RangeError(`${id} must be a whole number from 1 to ${max}`)
-    }
+function total<Id extends string>(
+  questions: readonly (Question<number> & { id: Id })[],
+  answers: Record<Id, number>,
+): number {
+  let sum = 0
+  for (const { id, choices } of questions) {
+    // A missing or impossible answer must never quietly become a class.
+    if (!choices.some(({ value }) => value === answers[id])) throw new RangeError(`No such answer to ${id}`)
+    sum += answers[id]
   }
+  return sum
 }

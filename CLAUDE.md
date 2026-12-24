@@ -44,8 +44,8 @@ People see "table". Code and data types say `party`.
 - atproto has no decimals. Rates are integers in hundredths (`src/domain/rates.ts`).
 - Once a lexicon is published it can only change in compatible ways: add optional fields, don't rename or remove.
 - `src/domain/characters.ts` is the writing for classes and tables. `ORIGINS` is left from the old app.
-- `src/domain/model.ts` is the quiz and its scoring. Read `docs/model.md` before changing it: questions 1 to 10
-  are published scales, so never reword them. Share and save only a `Result`, never answers, scores or a class name.
+- `src/domain/model.ts` is the quiz and its scoring. Read `docs/model.md` before changing it. The questions are
+  ours and untested: say they're inspired by research, never that they're validated. Share and save only a `Result`, never answers, scores or a class name.
 - Partners must get the same loadout: give `buildLoadout` cards in an order that doesn't depend on who's looking.
 - A new collection goes in both `lexicons/party.json` and `SCOPE` (`client-metadata.ts`); a test holds them together.
   Changing `SCOPE` makes everyone approve the app again: update the wording in `ApproveAgain` (`App.tsx`) to say why.

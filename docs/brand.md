@@ -49,8 +49,7 @@ Warm, observant, brief. Fond of both of you. Says "I" sparingly, and "you two" w
 | the keeper | the voice of the app | Rarely named |
 | card, points, rate, fee, balance | exactly those things | Never weapons, mana, spells or loot |
 
-Avoid "tightwad", "spendthrift", "cheap", "splurge" and "bad habit". The quiz's published questions are the one exception,
-because their wording can't change ([model.md](model.md)).
+Avoid "tightwad", "spendthrift", "cheap", "splurge" and "bad habit".
 
 ## Characters
 

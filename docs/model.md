@@ -1,23 +1,28 @@
 # The money personality model
 
 How answers become a character. The code is [`src/domain/model.ts`](../src/domain/model.ts).
-This is a draft: nobody has tested whether the classes feel right to people, and it is not financial advice.
+This is a draft: nobody has tested whether the questions work or the classes feel right, and it is not financial advice.
 
 ## What it measures
 
-| | Questions | Source | Reliability reported |
-|---|---|---|---|
-| **Spending:** how painful it feels | 1–4 | Spendthrift-Tightwad scale [1] | alpha .75; retest correlation .83 when retaken within 180 days |
-| **Planning:** looking 1–2 months ahead | 5–10 | Propensity to Plan for Money, Long Run [2] | alpha .90 and .92 |
-| **Cards:** how many they'd juggle | 11 | Ours | None |
+| | Questions | Inspired by |
+|---|---|---|
+| **Spending:** how painful it feels | 1–4 | The Spendthrift-Tightwad scale [1] |
+| **Planning:** looking about a month ahead | 5–7 | The Propensity to Plan for Money scale, Long Run [2] |
+| **Cards:** how many they'd juggle | 8 | Nothing: we found no research on who enjoys juggling them |
 
-We ask about cards outright because we found no research on who enjoys juggling them.
+The questions are our own, in the keeper's voice. We borrowed what the scales measure, not their wording. When writing one:
+
+- **Spending is about the feeling, not the budget.** Say the person can afford it, or the answers measure income.
+- **No answer should sound like the right one.** Planning answers flatter most easily.
+- **Change which end comes first** from question to question.
 
 ## Scoring
 
-- **Spending** is Q1 + Q2 + (6 − Q3) + (6 − Q4), from 4 to 26. The cutoffs are the paper's:
-  4–11 hard, 12–18 in between, 19–26 easy.
-- **Planning** is the sum of Q5 to Q10, from 6 to 36. The paper has no cutoff, so we split at 21, the middle.
+- **Spending:** each choice is 0 (hard), 1 or 2 (easy), so 0 to 8. 0–2 is hard, 3–5 in between, 6–8 easy.
+- **Planning:** each choice is 0 (as it comes) to 3 (well ahead), so 0 to 9. 5 or more plans ahead. Nobody lands in the middle.
+
+The cutoffs are ours.
 
 | | Plans ahead | Plays it by ear |
 |---|---|---|
@@ -40,26 +45,22 @@ Save those results and never the class name, so classes can be renamed later.
 
 The classes, the tables and the advice that comes with them are ours. No study tested them.
 
-**On screen,** nobody sees more than two questions at a time, and each part ends by saying what it came to. That pacing is ours,
-and seeing one result could sway the answers that follow. To limit that, a reveal never says which characters
-the next part would decide between, and nobody can go back into a part once it's revealed.
+**On screen,** each question gets a page, picking an answer moves on, and each part ends by saying what it came to.
+Seeing one result could sway the answers that follow, so a reveal never says which characters the next part would
+decide between.
 
 ## What we can claim
 
-- **Yes:** the questions come from published, peer-reviewed scales.
-- **No:** that the classes are validated. Matching scores to classes is our invention.
+- **Yes:** the quiz is inspired by published, peer-reviewed research on how people spend and plan.
+- **No:** that it's validated, scientific, or based on a tested scale. The studies' reliability figures don't carry over.
 - **No:** that a class predicts how anyone's finances or relationship will turn out.
-
-The scales are only tested as written. Rewording, reordering or dropping a question makes it ours, not theirs.
 
 ## Limits
 
-- Planning answers can flatter: scores on this version rose with wanting to look good (r = .41) [2].
-- The two scales overlap a little. People who find spending hard tend to plan more (r = .34) [2], so some classes will
-  be more common than others.
-- Most people tested on the spending scale were New York Times readers who chose to take it [1].
-- The spending questions call people "Tightwad" and "Spendthrift". That wording stays in the questions, but
-  never use it to describe someone in our own writing.
+- Seven questions are few, so one different answer can change someone's class.
+- Planning answers can flatter: scores on the published version rose with wanting to look good (r = .41) [2].
+- In the research the two traits overlap a little: people who find spending hard tend to plan more (r = .34) [2]. So some
+  classes will probably be more common than others.
 
 ## What the research means for the app
 
@@ -69,10 +70,6 @@ The scales are only tested as written. Rewording, reordering or dropping a quest
   behind [4]. So when only one of them plans, we suggest going over the plan together.
 - **Say that rewards assume paying in full.** Among credit card users, 60% of spendthrifts carried debt, against 20% of
   tightwads [1].
-
-## Before a public launch
-
-Check whether using these scales in an app needs permission from the authors or publisher. We haven't.
 
 ## Sources
 
@@ -99,3 +96,4 @@ Considered and not used:
 Any change to a question, formula or cutoff means a new `METHOD_VERSION` and a line here.
 
 - **1:** first version.
+- **2:** our own eight questions replaced the published scales, with new scoring. Results saved from version 1 still show.

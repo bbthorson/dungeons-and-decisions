@@ -1,72 +1,65 @@
 import { describe, expect, it } from 'vitest'
 import {
   type Answers,
+  CARDS_QUESTION,
   classOf,
   comparePartners,
   type Planning,
+  PLANNING_QUESTIONS,
   planningScore,
   type Result,
+  SPENDING_QUESTIONS,
   type Spending,
   spendingScore,
   toPlanning,
   toResult,
   toSpending,
 } from './model'
-import type { Simplicity } from './simplicity'
+import { SIMPLICITY_KEYS, type Simplicity } from './simplicity'
 
-/** Every answer in the middle, or as near as the scale allows. */
-const middling: Answers = {
-  fitsBetter: 6,
-  troubleLimiting: 3,
-  troubleSpending: 3,
-  shoppers: 3,
-  setGoals: 4,
-  decideBeforehand: 3,
-  considerSteps: 4,
-  consultBudget: 3,
-  lookToBudget: 4,
-  feelBetter: 3,
-  cards: 'balanced',
-}
-const spendsHard = { fitsBetter: 1, troubleLimiting: 1, troubleSpending: 5, shoppers: 5 }
-const spendsEasily = { fitsBetter: 11, troubleLimiting: 5, troubleSpending: 1, shoppers: 1 }
-const planning = (n: number) => ({
-  setGoals: n,
-  decideBeforehand: n,
-  considerSteps: n,
-  consultBudget: n,
-  lookToBudget: n,
-  feelBetter: n,
+const spending = (n: number) => ({ coat: n, dinner: n, lookingBack: n, justForYou: n })
+const planning = (n: number) => ({ nextMonth: n, weekendAway: n, tonight: n })
+const middling: Answers = { ...spending(1), ...planning(2), cards: 'balanced' }
+
+describe('questions', () => {
+  it('offers each value once', () => {
+    for (const { choices } of SPENDING_QUESTIONS) expect(choices.map(({ value }) => value).sort()).toEqual([0, 1, 2])
+    for (const { choices } of PLANNING_QUESTIONS) expect(choices.map(({ value }) => value).sort()).toEqual([0, 1, 2, 3])
+    expect(CARDS_QUESTION.choices.map(({ value }) => value)).toEqual(SIMPLICITY_KEYS)
+  })
+
+  it("doesn't let one position decide a type", () => {
+    for (const questions of [SPENDING_QUESTIONS, PLANNING_QUESTIONS]) {
+      expect(new Set(questions.map(({ choices }) => choices[0].value)).size).toBeGreaterThan(1)
+    }
+  })
 })
 
 describe('scores', () => {
-  it('spans the published ranges, with the last two spending questions reversed', () => {
-    expect(spendingScore({ ...middling, ...spendsHard })).toBe(4)
-    expect(spendingScore(middling)).toBe(15)
-    expect(spendingScore({ ...middling, ...spendsEasily })).toBe(26)
-    expect(planningScore({ ...middling, ...planning(1) })).toBe(6)
-    expect(planningScore({ ...middling, ...planning(6) })).toBe(36)
+  it('spans the ranges in the doc', () => {
+    expect([0, 1, 2].map((n) => spendingScore(spending(n)))).toEqual([0, 4, 8])
+    expect([0, 3].map((n) => planningScore(planning(n)))).toEqual([0, 9])
   })
 
   it('cuts where the doc says', () => {
-    expect([11, 12, 18, 19].map(toSpending)).toEqual(['hard', 'between', 'between', 'easy'])
-    expect([20, 21].map(toPlanning)).toEqual(['byEar', 'ahead'])
+    expect([2, 3, 5, 6].map(toSpending)).toEqual(['hard', 'between', 'between', 'easy'])
+    expect([4, 5].map(toPlanning)).toEqual(['byEar', 'ahead'])
   })
 
   it('refuses missing or impossible answers', () => {
-    for (const bad of [0, 12, 2.5, NaN, undefined]) {
-      expect(() => toResult({ ...middling, fitsBetter: bad as number })).toThrow(RangeError)
+    for (const bad of [-1, 3, 0.5, NaN, undefined]) {
+      expect(() => toResult({ ...middling, coat: bad as number })).toThrow(RangeError)
     }
-    expect(() => toResult({ ...middling, feelBetter: 7 })).toThrow(RangeError)
+    expect(() => toResult({ ...middling, tonight: 4 })).toThrow(RangeError)
   })
 })
 
 describe('classes', () => {
   it('gives each mix of spending and planning its own class', () => {
-    const from = (spending: object, n: number) => classOf(toResult({ ...middling, ...spending, ...planning(n) }))
-    expect([from(spendsHard, 6), from(spendsHard, 1)]).toEqual(['paladin', 'monk'])
-    expect([from({}, 6), from({}, 1)]).toEqual(['wizard', 'bard'])
-    expect([from(spendsEasily, 6), from(spendsEasily, 1)]).toEqual(['rogue', 'barbarian'])
+    const from = (s: number, p: number) => classOf(toResult({ ...middling, ...spending(s), ...planning(p) }))
+    expect([from(0, 3), from(0, 0)]).toEqual(['paladin', 'monk'])
+    expect([from(1, 3), from(1, 0)]).toEqual(['wizard', 'bard'])
+    expect([from(2, 3), from(2, 0)]).toEqual(['rogue', 'barbarian'])
   })
 
   it('shares only traits and the card choice', () => {
